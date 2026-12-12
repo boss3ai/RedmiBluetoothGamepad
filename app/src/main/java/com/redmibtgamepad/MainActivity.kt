@@ -1,238 +1,326 @@
 package com.redmibtgamepad
 
+import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothSocket
+import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
-import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
-import android.widget.*
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.Closeable
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.io.OutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.nio.charset.StandardCharsets
+import java.util.UUID
+import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
 class MainActivity : Activity(), SensorEventListener {
-    private lateinit var hid: BluetoothHidController
-    private lateinit var status: TextView
-    private lateinit var sensorManager: SensorManager
-    private var gyro: Sensor? = null
-    private var gyroEnabled = false
-    private var steering = 128
-    private var buttons = 0
-    private var mode = "GAMEPAD"
-    private var sensitivity = 1f
-    private var lastSensorTimestamp = 0L
-    private val bits = mapOf("A" to 0, "B" to 1, "X" to 2, "Y" to 3, "LB" to 4, "RB" to 5, "BACK" to 6, "START" to 7)
+    companion object {
+        private const val DEFAULT_PORT = 26760
+        private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    }
 
+    private lateinit var webView: WebView
+    private lateinit var sensorManager: SensorManager
+    private var gyroSensor: Sensor? = null
+
+    @Volatile private var output: OutputStream? = null
+    @Volatile private var activeConnection: Closeable? = null
+    @Volatile private var connectionStatus = "Disconnected"
+    @Volatile private var gyroEnabled = false
+    @Volatile private var gyroSensitivity = 1.0f
+
+    private val writeLock = Any()
+    private var lastSensorTimestamp = 0L
+    private var gyroAngle = 0.0f
+    private var lastGyroSend = 0L
+
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
-        gyro = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-        hid = BluetoothHidController(this) { message -> runOnUiThread { if (::status.isInitialized) status.text = message } }
-        buildUi()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+
+        webView = WebView(this).apply {
+            setBackgroundColor(android.graphics.Color.rgb(10, 13, 20))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+            addJavascriptInterface(ControllerBridge(), "Android")
+        }
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
-    private fun buildUi() {
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(16, 10, 16, 10)
-            setBackgroundColor(0xFF101318.toInt())
+    private fun setStatus(message: String) {
+        connectionStatus = message
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                val safe = JSONObject.quote(message)
+                webView.evaluateJavascript("window.onNativeStatus && window.onNativeStatus($safe)", null)
+            }
         }
-        page.addView(TextView(this).apply {
-            text = "REDMI  •  BLUETOOTH CONTROLLER"
-            textSize = 20f; setTextColor(-1); gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, 46))
-        status = TextView(this).apply {
-            text = "Ready. Enable HID to test Bluetooth peripheral support."
-            textSize = 13f; setTextColor(0xFFB8C4D6.toInt()); gravity = Gravity.CENTER
-        }
-        page.addView(status, LinearLayout.LayoutParams(-1, 42))
-
-        val connect = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        connect.addView(actionButton("ENABLE HID") { hid.start() })
-        connect.addView(actionButton("PAIRED DEVICES") { showPairedDevices() })
-        connect.addView(actionButton("PAIRING HELP") { showPairingHelp() })
-        page.addView(connect)
-
-        val modes = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf("GAMEPAD", "MOUSE", "KEYBOARD").forEach { name ->
-            modes.addView(actionButton(name) { mode = name; renderControls() })
-        }
-        page.addView(modes)
-
-        page.addView(TextView(this).apply {
-            text = "Gyroscope steering sensitivity"
-            setTextColor(0xFFB8C4D6.toInt()); gravity = Gravity.CENTER
-        })
-        val sensitivityBar = SeekBar(this).apply {
-            max = 200; progress = 100
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { sensitivity = p.coerceAtLeast(10) / 100f }
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        }
-        page.addView(sensitivityBar)
-        val gyroRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        gyroRow.addView(actionButton("CENTER STEERING") { steering = 128; sendSteering() })
-        gyroRow.addView(actionButton("TOGGLE GYRO") {
-            gyroEnabled = !gyroEnabled
-            if (gyroEnabled && gyro != null) sensorManager.registerListener(this@MainActivity, gyro, SensorManager.SENSOR_DELAY_GAME)
-            else sensorManager.unregisterListener(this@MainActivity)
-            status.text = when { gyro == null -> "No gyroscope detected."; gyroEnabled -> "Gyroscope steering enabled."; else -> "Gyroscope steering disabled." }
-        })
-        page.addView(gyroRow)
-
-        val controls = LinearLayout(this).apply {
-            tag = "controller_controls"
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        page.addView(controls, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(page)
-        renderControls()
     }
 
-    private fun renderControls() {
-        val root = findViewWithTag<LinearLayout>(window.decorView, "controller_controls") ?: return
-        root.removeAllViews()
-        when (mode) {
-            "GAMEPAD" -> {
-                val top = row()
-                listOf("LB", "BACK", "START", "RB").forEach { name -> top.addView(holdButton(name) { down -> setButton(name, down) }) }
-                root.addView(top)
-                val middle = row()
-                val dpad = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-                dpad.addView(holdButton("▲") { sendHat(if (it) 0 else 8) })
-                val directions = row()
-                directions.addView(holdButton("◀") { sendHat(if (it) 6 else 8) })
-                directions.addView(holdButton("▼") { sendHat(if (it) 4 else 8) })
-                directions.addView(holdButton("▶") { sendHat(if (it) 2 else 8) })
-                dpad.addView(directions)
-                middle.addView(dpad, LinearLayout.LayoutParams(0, -2, 1f))
-                val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-                face.addView(holdButton("Y") { setButton("Y", it) })
-                val faceRow = row()
-                faceRow.addView(holdButton("X") { setButton("X", it) })
-                faceRow.addView(holdButton("B") { setButton("B", it) })
-                face.addView(faceRow)
-                face.addView(holdButton("A") { setButton("A", it) })
-                middle.addView(face, LinearLayout.LayoutParams(0, -2, 1f))
-                root.addView(middle)
-                root.addView(TextView(this).apply {
-                    text = "Tilt the phone to steer when Gyro is enabled."
-                    setTextColor(0xFF9AA8BC.toInt()); gravity = Gravity.CENTER
-                })
+    private fun closeConnection() {
+        synchronized(writeLock) {
+            output = null
+            try { activeConnection?.close() } catch (_: Exception) {}
+            activeConnection = null
+        }
+        setStatus("Disconnected")
+    }
+
+    private fun activateConnection(
+        closeable: Closeable,
+        input: InputStream,
+        outputStream: OutputStream,
+        pin: String,
+        label: String
+    ) {
+        synchronized(writeLock) {
+            try { activeConnection?.close() } catch (_: Exception) {}
+            activeConnection = closeable
+            output = outputStream
+        }
+        sendLine("AUTH|${pin.trim()}")
+        setStatus("$label connected. Checking pairing code…")
+
+        thread(name = "controller-reader") {
+            try {
+                val reader = BufferedReader(InputStreamReader(input, StandardCharsets.UTF_8))
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    when {
+                        line.startsWith("OK|") -> setStatus("$label ready")
+                        line.startsWith("ERR|") -> setStatus(line.substringAfter('|'))
+                        line.startsWith("INFO|") -> setStatus(line.substringAfter('|'))
+                    }
+                }
+            } catch (e: Exception) {
+                if (activeConnection === closeable) setStatus("Connection ended: ${e.message ?: "disconnected"}")
+            } finally {
+                synchronized(writeLock) {
+                    if (activeConnection === closeable) {
+                        output = null
+                        activeConnection = null
+                    }
+                }
+                try { closeable.close() } catch (_: Exception) {}
             }
-            "MOUSE" -> {
-                root.addView(TextView(this).apply { text = "Drag inside the touchpad to move the mouse"; setTextColor(-1); gravity = Gravity.CENTER })
-                root.addView(TouchPad(this) { dx, dy -> hid.sendMouse(0, dx, dy) }, LinearLayout.LayoutParams(-1, 0, 1f))
-                val actions = row()
-                actions.addView(actionButton("LEFT CLICK") { hid.sendMouse(1, 0, 0); hid.sendMouse(0, 0, 0) })
-                actions.addView(actionButton("RIGHT CLICK") { hid.sendMouse(2, 0, 0); hid.sendMouse(0, 0, 0) })
-                actions.addView(actionButton("SCROLL UP") { hid.sendMouse(0, 0, 0, 1) })
-                root.addView(actions)
+        }
+    }
+
+    private fun sendLine(value: String) {
+        if (value.length > 160 || value.contains('\n') || value.contains('\r')) return
+        val bytes = (value + "\n").toByteArray(StandardCharsets.UTF_8)
+        synchronized(writeLock) {
+            try {
+                output?.write(bytes)
+                output?.flush()
+            } catch (e: Exception) {
+                setStatus("Send failed: ${e.message ?: "connection lost"}")
             }
-            else -> {
-                root.addView(TextView(this).apply { text = "Keyboard shortcuts"; setTextColor(-1); gravity = Gravity.CENTER })
-                val keys = listOf("W" to 0x1A, "A" to 0x04, "S" to 0x16, "D" to 0x07, "SPACE" to 0x2C, "ENTER" to 0x28, "ESC" to 0x29)
-                keys.chunked(4).forEach { group ->
-                    val r = row()
-                    group.forEach { (label, code) -> r.addView(holdButton(label) { down -> hid.sendKey(0, if (down) code else 0) }) }
-                    root.addView(r)
+        }
+    }
+
+    private fun connectWifi(host: String, port: Int, pin: String) {
+        val targetHost = host.trim()
+        val targetPort = port.coerceIn(1, 65535)
+        if (targetHost.isBlank() || pin.trim().isBlank()) {
+            setStatus("Enter the Windows PC address and pairing code.")
+            return
+        }
+        closeConnection()
+        setStatus("Connecting to $targetHost:$targetPort…")
+        thread(name = "controller-wifi-connect") {
+            try {
+                val socket = Socket()
+                socket.tcpNoDelay = true
+                socket.keepAlive = true
+                socket.connect(InetSocketAddress(targetHost, targetPort), 5000)
+                activateConnection(socket, socket.getInputStream(), socket.getOutputStream(), pin, "Network")
+            } catch (e: Exception) {
+                setStatus("Network connection failed: ${e.message ?: "check IP and firewall"}")
+            }
+        }
+    }
+
+    private fun connectBluetooth(device: BluetoothDevice, pin: String) {
+        closeConnection()
+        setStatus("Connecting to ${device.name ?: "Windows PC"} over Bluetooth…")
+        thread(name = "controller-bluetooth-connect") {
+            var socket: BluetoothSocket? = null
+            try {
+                socket = device.createRfcommSocketToServiceRecord(SPP_UUID)
+                socket.connect()
+                activateConnection(socket, socket.inputStream, socket.outputStream, pin, "Bluetooth SPP")
+            } catch (e: Exception) {
+                try { socket?.close() } catch (_: Exception) {}
+                setStatus("Bluetooth failed: ${e.message ?: "check the incoming COM port"}")
+            }
+        }
+    }
+
+    private inner class ControllerBridge {
+        @JavascriptInterface
+        fun connectWifi(host: String, port: Int, pin: String) {
+            this@MainActivity.connectWifi(host, port, pin)
+        }
+
+        @JavascriptInterface
+        fun chooseBluetooth(pin: String) {
+            runOnUiThread {
+                val adapter = BluetoothAdapter.getDefaultAdapter()
+                if (adapter == null) {
+                    setStatus("This phone has no Bluetooth adapter.")
+                    return@runOnUiThread
+                }
+                if (!adapter.isEnabled) {
+                    setStatus("Turn on Bluetooth in Android Settings first.")
+                    return@runOnUiThread
+                }
+                val devices = try {
+                    adapter.bondedDevices.toList().sortedBy { it.name ?: it.address }
+                } catch (e: SecurityException) {
+                    emptyList()
+                }
+                if (devices.isEmpty()) {
+                    setStatus("Pair the PC with the phone in Android Bluetooth settings first.")
+                    return@runOnUiThread
+                }
+                val labels = devices.map { "${it.name ?: "Bluetooth device"}  •  ${it.address}" }.toTypedArray()
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Select paired Windows PC")
+                    .setItems(labels) { _, index -> this@MainActivity.connectBluetooth(devices[index], pin) }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+        }
+
+        @JavascriptInterface
+        fun send(packet: String) {
+            sendLine(packet)
+        }
+
+        @JavascriptInterface
+        fun disconnect() {
+            closeConnection()
+        }
+
+        @JavascriptInterface
+        fun setGyroEnabled(enabled: Boolean, sensitivity: Float) {
+            gyroSensitivity = sensitivity.coerceIn(0.1f, 3.0f)
+            gyroEnabled = enabled
+            lastSensorTimestamp = 0L
+            gyroAngle = 0f
+            if (enabled) {
+                val sensor = gyroSensor
+                if (sensor == null) {
+                    gyroEnabled = false
+                    setStatus("Gyroscope sensor not available on this phone.")
+                    return
+                }
+                sensorManager.registerListener(this@MainActivity, sensor, SensorManager.SENSOR_DELAY_GAME)
+                setStatus("Gyroscope steering enabled.")
+            } else {
+                sensorManager.unregisterListener(this@MainActivity)
+                sendLine("W|128")
+                setStatus("Gyroscope steering disabled.")
+            }
+        }
+
+        @JavascriptInterface
+        fun centerSteering() {
+            gyroAngle = 0f
+            sendLine("W|128")
+            runOnUiThread {
+                if (::webView.isInitialized) webView.evaluateJavascript("window.setGyroAngle && window.setGyroAngle(128)", null)
+            }
+        }
+
+        @JavascriptInterface
+        fun getStatus(): String = connectionStatus
+
+        @JavascriptInterface
+        fun getBluetoothDevices(): String {
+            val adapter = BluetoothAdapter.getDefaultAdapter() ?: return "[]"
+            val array = JSONArray()
+            try {
+                adapter.bondedDevices.forEach { device ->
+                    array.put(JSONObject().put("name", device.name ?: "Bluetooth device").put("address", device.address))
+                }
+            } catch (_: Exception) {}
+            return array.toString()
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (!gyroEnabled || event.sensor.type != Sensor.TYPE_GYROSCOPE) return
+        if (lastSensorTimestamp == 0L) {
+            lastSensorTimestamp = event.timestamp
+            return
+        }
+        val dt = ((event.timestamp - lastSensorTimestamp) / 1_000_000_000.0f).coerceIn(0f, 0.05f)
+        lastSensorTimestamp = event.timestamp
+
+        // Rotate the phone in its screen plane to steer. The Center button resets drift.
+        gyroAngle = (gyroAngle + event.values[2] * dt * gyroSensitivity).coerceIn(-1.2f, 1.2f)
+        val steering = (128f + gyroAngle * 105f).roundToInt().coerceIn(0, 255)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastGyroSend >= 16) {
+            lastGyroSend = now
+            sendLine("W|$steering")
+            if (::webView.isInitialized) {
+                runOnUiThread {
+                    webView.evaluateJavascript("window.setGyroAngle && window.setGyroAngle($steering)", null)
                 }
             }
         }
     }
 
-    private fun <T : View> findViewWithTag(parent: View, tag: String): T? {
-        if (parent.tag == tag) return parent as? T
-        if (parent is android.view.ViewGroup) for (i in 0 until parent.childCount) {
-            val found = findViewWithTag<T>(parent.getChildAt(i), tag)
-            if (found != null) return found
-        }
-        return null
-    }
-
-    private fun row() = LinearLayout(this).apply { gravity = Gravity.CENTER }
-    private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
-        text = label; textSize = 10f; setOnClickListener { action() }
-    }
-    private fun holdButton(label: String, action: (Boolean) -> Unit) = Button(this).apply {
-        text = label; textSize = 15f; minWidth = 58
-        setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> action(true)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> action(false)
-            }
-            true
-        }
-    }
-
-    private fun setButton(name: String, down: Boolean) {
-        val bit = bits[name] ?: return
-        buttons = if (down) buttons or (1 shl bit) else buttons and (1 shl bit).inv()
-        hid.sendGamepad(buttons, 8, x = steering)
-    }
-    private fun sendHat(value: Int) = hid.sendGamepad(buttons, value, x = steering)
-    private fun sendSteering() = hid.sendGamepad(buttons, 8, x = steering)
-
-    private fun showPairedDevices() {
-        val devices = hid.pairedDevices()
-        if (devices.isEmpty()) { status.text = "No paired devices. Pair this phone from Windows Bluetooth settings first."; return }
-        val labels = devices.map { "${it.name ?: "Bluetooth device"}  •  ${it.address}" }
-        android.app.AlertDialog.Builder(this).setTitle("Choose paired Windows PC")
-            .setItems(labels.toTypedArray()) { _, index -> hid.connect(devices[index]) }
-            .setNegativeButton("Cancel", null).show()
-    }
-
-    private fun showPairingHelp() {
-        android.app.AlertDialog.Builder(this).setTitle("Pair with Windows 10")
-            .setMessage("1. Turn on Bluetooth on Windows.\n2. Tap ENABLE HID and wait for registration.\n3. In Windows open Settings → Devices → Bluetooth & other devices → Add Bluetooth device.\n4. Select the phone if it appears.\n5. Return here, tap PAIRED DEVICES and select the PC.\n6. Run joy.cpl on Windows to test.\n\nIf HID registration fails, the phone firmware may not support Bluetooth HID Device mode.")
-            .setPositiveButton("OK", null).show()
-    }
-
-    override fun onSensorChanged(event: SensorEvent) {
-        if (!gyroEnabled || event.sensor.type != Sensor.TYPE_GYROSCOPE) return
-        if (lastSensorTimestamp == 0L) { lastSensorTimestamp = event.timestamp; return }
-        val delta = event.values[1] * (event.timestamp - lastSensorTimestamp) / 1_000_000_000f
-        lastSensorTimestamp = event.timestamp
-        steering = (steering + delta * 55f * sensitivity).roundToInt().coerceIn(0, 255)
-        sendSteering()
-    }
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
     override fun onResume() {
         super.onResume()
-        lastSensorTimestamp = 0L
-        if (gyroEnabled) gyro?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
-    }
-    override fun onPause() { sensorManager.unregisterListener(this); super.onPause() }
-    override fun onDestroy() { hid.close(); super.onDestroy() }
-}
-
-private class TouchPad(context: android.content.Context, private val move: (Int, Int) -> Unit) : View(context) {
-    private var lastX = 0f
-    private var lastY = 0f
-    private val paint = android.graphics.Paint(3).apply { color = 0xFF263244.toInt() }
-    override fun onDraw(canvas: android.graphics.Canvas) {
-        super.onDraw(canvas)
-        canvas.drawRoundRect(8f, 8f, width - 8f, height - 8f, 22f, 22f, paint)
-        paint.color = 0xFF9AA8BC.toInt(); paint.textSize = 34f
-        canvas.drawText("TOUCHPAD", width / 2f - 85f, height / 2f, paint)
-        paint.color = 0xFF263244.toInt()
-    }
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        when (event.action) {
-            MotionEvent.ACTION_DOWN -> { lastX = event.x; lastY = event.y; return true }
-            MotionEvent.ACTION_MOVE -> {
-                val dx = ((event.x - lastX) * 0.8f).toInt()
-                val dy = ((event.y - lastY) * 0.8f).toInt()
-                if (dx != 0 || dy != 0) move(dx.coerceIn(-127, 127), dy.coerceIn(-127, 127))
-                lastX = event.x; lastY = event.y; return true
-            }
+        if (gyroEnabled) gyroSensor?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
         }
-        return true
+    }
+
+    override fun onPause() {
+        sensorManager.unregisterListener(this)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        gyroEnabled = false
+        sensorManager.unregisterListener(this)
+        closeConnection()
+        if (::webView.isInitialized) {
+            webView.removeJavascriptInterface("Android")
+            webView.destroy()
+        }
+        super.onDestroy()
     }
 }

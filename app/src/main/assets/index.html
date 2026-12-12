@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<title>Redmi Gamepad</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0d14;--panel:#121925;--panel2:#1a2432;--line:#2a374a;--text:#f3f6fc;--muted:#8e9db3;--accent:#4f8cff;--good:#37d69a;--danger:#ff657a;--shadow:0 12px 38px #0008}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% -30%,#213451 0%,transparent 56%),var(--bg);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+button,input{font:inherit}button{color:inherit;border:0;cursor:pointer;touch-action:none}
+.app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);gap:9px;max-width:1280px;margin:auto}
+.top{height:42px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:900;letter-spacing:.14em}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#70a7ff,#3159b4);box-shadow:0 4px 16px #3478e966;display:grid;place-items:center;font-size:16px}
+.status{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:#6b7482;box-shadow:0 0 0 3px #ffffff0b;flex:none}.dot.on{background:var(--good);box-shadow:0 0 10px #37d69a88}
+.connection{display:flex;align-items:center;gap:6px;padding:7px;background:#101722dc;border:1px solid #263448;border-radius:13px;flex-shrink:0;box-shadow:var(--shadow)}
+.connection input{min-width:0;width:0;flex:1;background:#0b111a;border:1px solid #2a394e;border-radius:8px;color:var(--text);padding:8px 9px;font-size:11px;outline:none}
+.connection input:focus{border-color:var(--accent)}
+.action{padding:9px 11px;border-radius:8px;background:#253247;color:#dbe6f7;font-size:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap;transition:transform .12s,background .18s}
+.action:active{transform:scale(.96);background:#3a5273}
+.action.primary{background:linear-gradient(135deg,#438bff,#3564d6);box-shadow:0 5px 18px #3d79ea55;color:#fff}
+.action.disconnect{background:#3a202b;color:#ff9aab}
+.modes{display:flex;gap:6px;flex-shrink:0}
+.mode{flex:1;padding:8px 4px;border:1px solid #273448;border-radius:9px;background:#121a27;color:#8fa0b7;font-size:10px;font-weight:800;letter-spacing:.04em}
+.mode.active{background:#203b62;border-color:#477fca;color:#fff;box-shadow:inset 0 0 18px #438bff22}
+.toolbar{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.toolbar .hint{font-size:10px;color:var(--muted);margin-right:auto}
+.toolbar select{background:#121a27;border:1px solid #29384c;border-radius:8px;color:#dce7f7;font-size:10px;padding:7px}
+.stage{position:relative;flex:1;min-height:0;border:1px solid #26354a;border-radius:18px;background:linear-gradient(145deg,#151e2cdd,#0e141ddd);box-shadow:var(--shadow);overflow:hidden}
+.board{position:absolute;inset:0;display:none;overflow:hidden}
+.board.active{display:block}
+.pad-control{position:absolute;display:flex;align-items:center;justify-content:center;touch-action:none;transition:filter .12s,transform .12s,border-color .12s}
+.pad-control.pressed{filter:brightness(1.5);transform:scale(.94)}
+.pad-control.editable{outline:1px dashed #8dbaff;outline-offset:3px}
+.shoulder{top:3%;width:17%;height:12%;min-height:32px;border-radius:13px;background:linear-gradient(180deg,#34445b,#1c293b);border:1px solid #546b88;box-shadow:inset 0 1px #ffffff22,0 5px 12px #0005;font-weight:900;font-size:clamp(10px,2.2vh,15px);color:#e7effc}
+#lb{left:4%}#rb{right:4%}
+.trigger{top:16%;width:15%;height:8%;border-radius:10px;background:#202d40;border:1px solid #40516b;color:#9eb0c8;font-size:10px;font-weight:800}
+#lt{left:5%}#rt{right:5%}
+.menu{top:5%;width:10%;height:12%;border-radius:12px;background:#222e3e;border:1px solid #42536b;color:#d2deef;font-weight:900;font-size:10px}
+#back{left:37%}#start{right:37%}
+.dpad{position:absolute;left:6%;top:35%;width:min(29vw,25vh);height:min(29vw,25vh);max-width:150px;max-height:150px;min-width:92px;min-height:92px}
+.dpad .center{position:absolute;inset:32%;border-radius:12px;background:linear-gradient(145deg,#263548,#182333);border:1px solid #3a4b63;box-shadow:inset 0 2px 9px #0008}
+.dpad button{position:absolute;width:32%;height:32%;background:linear-gradient(145deg,#394a60,#202d40);border:1px solid #566b88;border-radius:9px;color:#e6efff;font-size:18px;box-shadow:0 4px 9px #0007}
+#up{top:0;left:34%}#down{bottom:0;left:34%}#left{left:0;top:34%}#right{right:0;top:34%}
+.face{position:absolute;right:6%;top:31%;width:min(33vw,29vh);height:min(33vw,29vh);max-width:175px;max-height:175px;min-width:112px;min-height:112px}
+.face button{width:34%;height:34%;border-radius:50%;position:absolute;font-weight:1000;font-size:clamp(13px,3vh,21px);box-shadow:inset 0 2px 5px #ffffff22,0 5px 12px #0008;border:1px solid #ffffff33;transition:filter .12s,transform .12s}
+#btnY{top:0;left:33%;background:linear-gradient(145deg,#d0a84f,#876325)}
+#btnX{left:0;top:33%;background:linear-gradient(145deg,#5095e9,#23528e)}
+#btnB{right:0;top:33%;background:linear-gradient(145deg,#e16e7a,#8b3447)}
+#btnA{bottom:0;left:33%;background:linear-gradient(145deg,#4bbd91,#236d55)}
+.stick{position:absolute;bottom:5%;width:min(23vw,20vh);height:min(23vw,20vh);max-width:128px;max-height:128px;min-width:82px;min-height:82px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#34465f,#172334 68%);border:1px solid #536987;box-shadow:inset 0 4px 15px #0008,0 7px 14px #0007;touch-action:none}
+#leftStick{left:35%}#rightStick{right:35%}
+.knob{position:absolute;left:50%;top:50%;width:48%;height:48%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 34% 25%,#6b7e98,#26374e 70%);border:1px solid #8092aa;box-shadow:0 4px 10px #0009,inset 0 1px #ffffff35;pointer-events:none}
+.stick small{position:absolute;bottom:-19px;left:0;right:0;text-align:center;color:#71839c;font-size:8px;font-weight:900;letter-spacing:.16em}
+#editBadge{position:absolute;top:2%;left:50%;transform:translateX(-50%);display:none;padding:6px 10px;border-radius:7px;background:#273c5c;color:#b8d4ff;font-size:9px;font-weight:900;letter-spacing:.1em;z-index:20}
+.editing #editBadge{display:block}
+#wheelBoard{display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#wheelBoard.active{display:flex}
+.wheel{position:relative;width:min(62vw,48vh);height:min(62vw,48vh);border-radius:50%;border:clamp(12px,3vh,22px) solid #50647e;background:radial-gradient(circle,#1c2a3e 0 25%,#101722 26% 100%);box-shadow:0 0 0 7px #172334,0 15px 45px #0009,inset 0 0 24px #000;transition:transform .05s linear}
+.wheel:before{content:"";position:absolute;left:47%;top:0;width:6%;height:51%;background:linear-gradient(90deg,#8497b1,#26364e);border-radius:8px;transform-origin:50% 100%}
+.wheel:after{content:"";position:absolute;left:0;right:0;top:48%;height:7%;background:#33465f;border-radius:8px}
+.wheelLabel{position:absolute;z-index:1;top:43%;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.2em;color:#a8b7cc;font-weight:900}
+.wheelControls{display:flex;align-items:center;gap:9px}
+.gyroState{font-size:10px;color:var(--muted)}
+.touchpad{position:absolute;inset:8% 8% 24%;border:1px solid #344762;border-radius:18px;background:linear-gradient(145deg,#1b2a40,#111b2b);box-shadow:inset 0 2px 25px #0008;display:grid;place-items:center;color:#8497b2;font-size:12px;letter-spacing:.24em;font-weight:900;touch-action:none}
+.mouseActions{position:absolute;bottom:7%;left:8%;right:8%;display:flex;gap:8px}
+.mouseActions button{flex:1}
+.keys{position:absolute;inset:8%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
+.key{border-radius:13px;background:linear-gradient(145deg,#2c3c54,#172437);border:1px solid #536986;box-shadow:0 5px 12px #0008,inset 0 1px #ffffff22;font-size:clamp(13px,3vh,22px);font-weight:900}
+.key.wide{grid-column:span 2}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;min-height:22px;color:#718198;font-size:9px}
+.footer b{color:#a4b6cf;font-weight:800}
+.ps #btnY{background:linear-gradient(145deg,#5095e9,#23528e)}.ps #btnX{background:linear-gradient(145deg,#e16e7a,#8b3447)}.ps #btnB{background:linear-gradient(145deg,#4bbd91,#236d55)}.ps #btnA{background:linear-gradient(145deg,#d0a84f,#876325)}
+@media(max-height:520px){.app{gap:5px;padding-left:8px;padding-right:8px}.top{height:30px}.logo{width:24px;height:24px}.connection{padding:4px}.connection input{padding:6px}.action{padding:7px}.modes .mode{padding:6px}.toolbar{min-height:25px}.shoulder{height:10%}.dpad{top:36%}.face{top:34%}.stick{bottom:4%}.footer{min-height:14px}}
+@media(max-width:600px){.brand{font-size:11px}.connection input{font-size:10px}.connection .action{padding:8px 7px;font-size:9px}.status{font-size:9px}.toolbar .hint{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <div class="logo">✦</div><div class="brand">REDMI <span style="color:#78aaff">GAMEPAD</span></div>
+    <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></div>
+  </div>
+  <div class="connection">
+    <input id="host" placeholder="Windows PC IP" autocomplete="off" value="">
+    <input id="port" placeholder="Port" inputmode="numeric" value="26760" style="max-width:65px;flex:0.55">
+    <input id="pin" placeholder="Pair code" inputmode="numeric" maxlength="8" style="max-width:90px;flex:0.7">
+    <button class="action primary" onclick="connectNetwork()">WI-FI / USB</button>
+    <button class="action" onclick="connectBluetooth()">BT</button>
+    <button class="action disconnect" onclick="disconnect()">×</button>
+  </div>
+  <div class="modes">
+    <button class="mode active" data-mode="gamepad" onclick="setMode('gamepad')">GAMEPAD</button>
+    <button class="mode" data-mode="wheel" onclick="setMode('wheel')">STEERING</button>
+    <button class="mode" data-mode="mouse" onclick="setMode('mouse')">MOUSE</button>
+    <button class="mode" data-mode="keyboard" onclick="setMode('keyboard')">KEYBOARD</button>
+  </div>
+  <div class="toolbar">
+    <span class="hint">Touch controls · Hold buttons · Release to reset</span>
+    <button class="action" id="editBtn" onclick="toggleEdit()">EDIT LAYOUT</button>
+    <select id="style" onchange="setStyle(this.value)"><option value="xbox">XBOX STYLE</option><option value="ps">PLAYSTATION</option></select>
+  </div>
+  <div class="stage">
+    <div class="board active" id="gamepadBoard">
+      <div id="editBadge">EDIT MODE · DRAG CONTROLS TO REPOSITION</div>
+      <button class="pad-control shoulder" id="lb" data-bit="16">LB</button>
+      <button class="pad-control shoulder" id="rb" data-bit="32">RB</button>
+      <button class="pad-control trigger" id="lt" data-trigger="lt">LT</button>
+      <button class="pad-control trigger" id="rt" data-trigger="rt">RT</button>
+      <button class="pad-control menu" id="back" data-bit="64">BACK</button>
+      <button class="pad-control menu" id="start" data-bit="128">START</button>
+      <div class="dpad pad-control" id="dpad">
+        <div class="center"></div>
+        <button id="up" data-hat="0">▲</button><button id="right" data-hat="2">▶</button>
+        <button id="down" data-hat="4">▼</button><button id="left" data-hat="6">◀</button>
+      </div>
+      <div class="face pad-control" id="face">
+        <button id="btnY" data-bit="8">Y</button><button id="btnX" data-bit="4">X</button>
+        <button id="btnB" data-bit="2">B</button><button id="btnA" data-bit="1">A</button>
+      </div>
+      <div class="stick pad-control" id="leftStick"><div class="knob"></div><small>LEFT STICK</small></div>
+      <div class="stick pad-control" id="rightStick"><div class="knob"></div><small>RIGHT STICK</small></div>
+    </div>
+    <div class="board" id="wheelBoard">
+      <div class="wheel" id="wheel"><div class="wheelLabel">STEERING</div></div>
+      <div class="wheelControls"><button class="action primary" id="gyroBtn" onclick="toggleGyro()">ENABLE GYRO</button><button class="action" onclick="centerGyro()">CENTER</button><span class="gyroState" id="gyroState">Gyro off</span></div>
+      <div class="footer">Rotate the phone in its screen plane to steer</div>
+    </div>
+    <div class="board" id="mouseBoard">
+      <div class="touchpad" id="touchpad">TOUCH & DRAG TO MOVE</div>
+      <div class="mouseActions"><button class="action primary" onclick="mouseClick(1)">LEFT CLICK</button><button class="action" onclick="mouseClick(2)">RIGHT CLICK</button><button class="action" onclick="mouseWheel(1)">SCROLL +</button><button class="action" onclick="mouseWheel(-1)">SCROLL −</button></div>
+    </div>
+    <div class="board" id="keyboardBoard">
+      <div class="keys">
+        <button class="key" data-key="87">W</button><button class="key" data-key="65">A</button><button class="key" data-key="83">S</button><button class="key" data-key="68">D</button>
+        <button class="key" data-key="32">SPACE</button><button class="key" data-key="13">ENTER</button>
+        <button class="key" data-key="69">E</button><button class="key" data-key="27">ESC</button>
+        <button class="key wide" data-key="16">SHIFT</button><button class="key wide" data-key="17">CTRL</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>LOCAL CONNECTION · NO INTERNET REQUIRED</span><span><b id="modeLabel">GAMEPAD</b> · Android 9+</span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let buttons=0,hat=8,lx=128,ly=128,rx=128,ry=128,lt=0,rt=0,gyroOn=false,editing=false,activeMode='gamepad';
+const hatBits={up:1,right:2,down:4,left:8};
+let dpad=0;
+function send(s){try{if(window.Android)Android.send(s)}catch(e){}}
+function sendPad(){send('P|'+buttons+'|'+hat+'|'+lx+'|'+ly+'|'+rx+'|'+ry+'|'+lt+'|'+rt)}
+function updateHat(){const u=dpad&1,r=dpad&2,d=dpad&4,l=dpad&8;hat=u?(r?1:l?7:0):d?(r?3:l?5:4):r?2:l?6:8}
+function bindHold(el,down,up){
+  el.addEventListener('pointerdown',e=>{if(editing)return;e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('pressed');down()});
+  const release=e=>{if(editing)return;e.preventDefault();el.classList.remove('pressed');up()};
+  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>{if(!editing)up()});
+}
+document.querySelectorAll('[data-bit]').forEach(el=>{const bit=+el.dataset.bit;bindHold(el,()=>{buttons|=bit;sendPad()},()=>{buttons&=~bit;sendPad()})});
+document.querySelectorAll('[data-hat]').forEach(el=>{const id=el.id,bit=hatBits[id];bindHold(el,()=>{dpad|=bit;updateHat();sendPad()},()=>{dpad&=~bit;updateHat();sendPad()})});
+[['lt','lt'],['rt','rt']].forEach(([id,key])=>{const el=$(id);bindHold(el,()=>{if(key==='lt')lt=255;else rt=255;sendPad()},()=>{if(key==='lt')lt=0;else rt=0;sendPad()})});
+function setupStick(id,side){
+ const el=$(id),knob=el.querySelector('.knob');let pointer=null;
+ function move(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.28;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}
+  knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+  const x=Math.round(128+dx/max*127),y=Math.round(128+dy/max*127);
+  if(side==='left'){lx=x;ly=y}else{rx=x;ry=y}sendPad()}
+ function release(){pointer=null;knob.style.transform='translate(-50%,-50%)';if(side==='left'){lx=128;ly=128}else{rx=128;ry=128}sendPad()}
+ el.addEventListener('pointerdown',e=>{if(editing)return;e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);move(e)});
+ el.addEventListener('pointermove',e=>{if(pointer===e.pointerId)move(e)});
+ el.addEventListener('pointerup',e=>{if(pointer===e.pointerId)release()});
+ el.addEventListener('pointercancel',release);
+}
+setupStick('leftStick','left');setupStick('rightStick','right');
+function setMode(mode){activeMode=mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));['gamepad','wheel','mouse','keyboard'].forEach(m=>$(m+'Board').classList.toggle('active',m===mode));$('modeLabel').textContent=mode.toUpperCase();if(mode!=='wheel'&&gyroOn)toggleGyro(false)}
+function setStyle(style){$('app').classList.toggle('ps',style==='ps');localStorage.setItem('style',style);if(style==='ps'){$('btnY').textContent='△';$('btnX').textContent='□';$('btnB').textContent='○';$('btnA').textContent='×'}else{$('btnY').textContent='Y';$('btnX').textContent='X';$('btnB').textContent='B';$('btnA').textContent='A'}}
+function connectNetwork(){const h=$('host').value.trim(),p=parseInt($('port').value||'26760',10),pin=$('pin').value.trim();if(!h||!pin){onNativeStatus('Enter Windows PC IP and pairing code');return}try{Android.connectWifi(h,p,pin)}catch(e){onNativeStatus('Android bridge unavailable')}}
+function connectBluetooth(){const pin=$('pin').value.trim();if(!pin){onNativeStatus('Enter the Windows pairing code first');return}try{Android.chooseBluetooth(pin)}catch(e){onNativeStatus('Bluetooth bridge unavailable')}}
+function disconnect(){try{Android.disconnect()}catch(e){}}
+function onNativeStatus(message){$('statusText').textContent=message;$('statusDot').classList.toggle('on',/ready/i.test(message));}
+function toggleGyro(force){gyroOn=typeof force==='boolean'?force:!gyroOn;try{Android.setGyroEnabled(gyroOn,1.25)}catch(e){}$('gyroBtn').textContent=gyroOn?'DISABLE GYRO':'ENABLE GYRO';$('gyroState').textContent=gyroOn?'Gyro active':'Gyro off'}
+function centerGyro(){try{Android.centerSteering()}catch(e){}setGyroAngle(128)}
+function setGyroAngle(value){const angle=(value-128)*1.05;$('wheel').style.transform='rotate('+angle+'deg)';send('W|'+value)}
+function mouseClick(button){send('M|'+button+'|0|0|0');setTimeout(()=>send('M|0|0|0|0'),75)}
+function mouseWheel(direction){send('M|0|0|0|'+direction)}
+let touchLast=null;
+$('touchpad').addEventListener('pointerdown',e=>{touchLast={x:e.clientX,y:e.clientY};$('touchpad').setPointerCapture(e.pointerId)});
+$('touchpad').addEventListener('pointermove',e=>{if(!touchLast)return;const dx=Math.round((e.clientX-touchLast.x)*1.25),dy=Math.round((e.clientY-touchLast.y)*1.25);touchLast={x:e.clientX,y:e.clientY};if(dx||dy)send('M|0|'+Math.max(-127,Math.min(127,dx))+'|'+Math.max(-127,Math.min(127,dy))+'|0')});
+$('touchpad').addEventListener('pointerup',()=>touchLast=null);$('touchpad').addEventListener('pointercancel',()=>touchLast=null);
+document.querySelectorAll('[data-key]').forEach(el=>{const key=+el.dataset.key;bindHold(el,()=>send('K|'+key+'|1'),()=>send('K|'+key+'|0'))});
+function toggleEdit(){editing=!editing;$('gamepadBoard').classList.toggle('editing',editing);$('editBtn').textContent=editing?'SAVE LAYOUT':'EDIT LAYOUT';document.querySelectorAll('.pad-control').forEach(el=>el.classList.toggle('editable',editing));if(!editing)saveLayout()}
+function saveLayout(){const r=$('gamepadBoard').getBoundingClientRect(),obj={};document.querySelectorAll('.pad-control').forEach(el=>{const b=el.getBoundingClientRect();obj[el.id]={x:(b.left-r.left)/r.width,y:(b.top-r.top)/r.height}});localStorage.setItem('customLayout',JSON.stringify(obj))}
+function loadLayout(){try{const obj=JSON.parse(localStorage.getItem('customLayout')||'{}');Object.keys(obj).forEach(id=>{const el=$(id),p=obj[id];if(el&&p&&isFinite(p.x)&&isFinite(p.y)){el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';el.style.right='auto';el.style.bottom='auto'}})}catch(e){}}
+let drag=null;
+document.querySelectorAll('.pad-control').forEach(el=>{
+ el.addEventListener('pointerdown',e=>{if(!editing)return;e.preventDefault();const r=$('gamepadBoard').getBoundingClientRect(),b=el.getBoundingClientRect();drag={el,pointer:e.pointerId,dx:e.clientX-b.left,dy:e.clientY-b.top,rect:r};el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!drag||drag.el!==el||drag.pointer!==e.pointerId)return;const x=Math.max(0,Math.min(drag.rect.width-el.offsetWidth,e.clientX-drag.rect.left-drag.dx)),y=Math.max(0,Math.min(drag.rect.height-el.offsetHeight,e.clientY-drag.rect.top-drag.dy));el.style.left=(x/drag.rect.width*100)+'%';el.style.top=(y/drag.rect.height*100)+'%';el.style.right='auto';el.style.bottom='auto'});
+ el.addEventListener('pointerup',()=>{drag=null});el.addEventListener('pointercancel',()=>{drag=null});
+});
+$('host').value=localStorage.getItem('host')||'';
+$('host').addEventListener('change',()=>localStorage.setItem('host',$('host').value));
+$('port').value=localStorage.getItem('port')||'26760';
+$('pin').value=localStorage.getItem('pin')||'';
+$('port').addEventListener('change',()=>localStorage.setItem('port',$('port').value));
+$('pin').addEventListener('change',()=>localStorage.setItem('pin',$('pin').value));
+setStyle(localStorage.getItem('style')||'xbox');loadLayout();
+setInterval(()=>{try{if(window.Android){const s=Android.getStatus();if(s)onNativeStatus(s)}}catch(e){}},1800);
+sendPad();
+</script>
+</body>
+</html>

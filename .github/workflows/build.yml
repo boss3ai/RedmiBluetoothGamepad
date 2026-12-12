@@ -1,0 +1,78 @@
+name: Build APK and Windows Server
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Redmi-Gamepad-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Build Windows companion (.NET Framework 4.8)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore WindowsServer/RedmiGamepadServer.csproj
+
+      - name: Build Windows EXE
+        run: dotnet build WindowsServer/RedmiGamepadServer.csproj -c Release --no-restore
+
+      - name: Package companion
+        shell: pwsh
+        run: |
+          $source = "WindowsServer/bin/Release/net48"
+          if (-not (Test-Path "$source/RedmiGamepadServer.exe")) {
+            throw "Windows EXE was not produced."
+          }
+          New-Item -ItemType Directory -Force -Path "dist/Redmi-Gamepad-Windows" | Out-Null
+          Copy-Item "$source/*" "dist/Redmi-Gamepad-Windows/" -Recurse -Force
+          Copy-Item "README.md" "dist/Redmi-Gamepad-Windows/README.md" -Force
+          Compress-Archive -Path "dist/Redmi-Gamepad-Windows/*" -DestinationPath "dist/Redmi-Gamepad-Windows.zip" -Force
+
+      - name: Upload Windows companion
+        uses: actions/upload-artifact@v4
+        with:
+          name: Redmi-Gamepad-Windows
+          path: dist/Redmi-Gamepad-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
