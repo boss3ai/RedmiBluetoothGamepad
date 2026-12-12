@@ -62,6 +62,8 @@ class MainActivity : Activity(), SensorEventListener {
     private var baselineRoll: Float? = null
     @Volatile private var gyroInverted = false
     private var lastGyroSend = 0L
+    private var gyroMouseCarryX = 0f
+    private var gyroMouseCarryY = 0f
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -377,6 +379,8 @@ class MainActivity : Activity(), SensorEventListener {
             gyroEnabled = enabled
             lastSensorTimestamp = 0L
             gyroAngle = 0f
+            gyroMouseCarryX = 0f
+            gyroMouseCarryY = 0f
             if (enabled) {
                 val sensor = if (motionMode == "airmouse") gyroSensor else (rotationSensor ?: gyroSensor)
                 if (sensor == null) {
@@ -455,11 +459,17 @@ class MainActivity : Activity(), SensorEventListener {
             val dt = ((event.timestamp - lastSensorTimestamp) / 1_000_000_000.0f).coerceIn(0f, 0.05f)
             lastSensorTimestamp = event.timestamp
             val (screenX, screenY) = screenAngularRates(event.values)
-            val dx = (screenY * dt * gyroSensitivity * 680f).roundToInt().coerceIn(-127, 127)
-            val dy = (-screenX * dt * gyroSensitivity * 680f).roundToInt().coerceIn(-127, 127)
-            if ((dx != 0 || dy != 0) && now - lastGyroSend >= 12) {
-                lastGyroSend = now
-                sendLine("M|0|$dx|$dy|0")
+            gyroMouseCarryX += screenY * dt * gyroSensitivity * 1550f
+            gyroMouseCarryY += -screenX * dt * gyroSensitivity * 1550f
+            val dx = gyroMouseCarryX.toInt().coerceIn(-127, 127)
+            val dy = gyroMouseCarryY.toInt().coerceIn(-127, 127)
+            if (dx != 0 || dy != 0) {
+                gyroMouseCarryX -= dx
+                gyroMouseCarryY -= dy
+                if (now - lastGyroSend >= 8) {
+                    lastGyroSend = now
+                    sendLine("M|0|$dx|$dy|0")
+                }
             }
             return
         }

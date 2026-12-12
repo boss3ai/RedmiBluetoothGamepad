@@ -381,13 +381,13 @@ namespace RedmiGamepadServer
             {
                 _serialPort = new SerialPort(_comPorts.SelectedItem.ToString(), 115200, Parity.None, 8, StopBits.One)
                 {
-                    NewLine = "\n", ReadTimeout = 500, WriteTimeout = 1000,
+                    NewLine = "\n", ReadTimeout = Timeout.Infinite, WriteTimeout = 3000,
                     DtrEnable = false, RtsEnable = false
                 };
                 _serialPort.Open();
                 var port = _serialPort;
                 SetState("Bluetooth COM port open: " + port.PortName);
-                Log("Bluetooth SPP receiver opened on " + port.PortName + ".");
+                Log("Bluetooth SPP receiver opened on " + port.PortName + "; waiting for the phone (read timeout disabled).");
                 Task.Run(() =>
                 {
                     try { ProcessStream(port.BaseStream, "Bluetooth SPP " + port.PortName); }
@@ -480,6 +480,9 @@ namespace RedmiGamepadServer
                         break;
                     case "M":
                         if (p.Length >= 5) _input.SendMouse(Parse(p[1]), Parse(p[2]), Parse(p[3]), Parse(p[4]));
+                        break;
+                    case "H":
+                        // Link keepalive; receiving it confirms the phone is still connected.
                         break;
                 }
             }

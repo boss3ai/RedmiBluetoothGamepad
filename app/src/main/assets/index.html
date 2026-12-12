@@ -235,6 +235,19 @@ body{min-height:0}
 #keyboardBoard .key.down{background:linear-gradient(145deg,#477fc4,#24466e);border-color:#8dbaff;transform:translateY(1px);box-shadow:inset 0 0 12px #78aaff33}
 #keyboardBoard .key:active{filter:brightness(1.2)}
 @media(max-height:430px){#keyboardBoard .keyPageTabs{height:22px}#keyboardBoard .keys{top:26px}#keyboardBoard .key{font-size:clamp(6px,1.25vw,10px)}}
+/* Reliability patch: touch-anywhere floating left stick and explicit keyboard visibility. */
+.stickZone{position:absolute;left:0;top:32%;bottom:0;width:54%;z-index:0;background:transparent;touch-action:none}
+#leftStick{pointer-events:none;z-index:2}
+.editing #leftStick{pointer-events:auto}
+#dpad,#face,#lb,#rb,#lt,#rt,#back,#start{z-index:3}
+#keyboardBoard.active{display:block!important;visibility:visible!important;z-index:6}
+#keyboardBoard.active .keyPageTabs{display:flex!important;visibility:visible!important;z-index:12}
+#keyboardBoard.active #keybed{display:block!important;visibility:visible!important;z-index:11}
+#keyboardBoard.active .keyLayout.active{display:flex!important;visibility:visible!important}
+#keyboardBoard .keyRow{min-height:20px;flex:1 1 0}
+#keyboardBoard .key{display:flex;align-items:center;justify-content:center;line-height:1.1;opacity:1;visibility:visible}
+#keyboardBoard .keyLayout{pointer-events:none}
+#keyboardBoard .keyLayout.active{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -265,6 +278,7 @@ body{min-height:0}
       <select id="style" onchange="setStyle(this.value)"><option value="xbox">XBOX STYLE</option><option value="ps">PLAYSTATION</option></select>
     </div>
     <div class="board active" id="gamepadBoard">
+      <div class="stickZone" id="leftStickZone" aria-label="Left analog touch area"></div>
       <div id="editBadge">EDIT MODE · DRAG CONTROLS TO REPOSITION</div>
       <button class="pad-control shoulder" id="lb" data-bit="16">LB</button>
       <button class="pad-control shoulder" id="rb" data-bit="32">RB</button>
@@ -425,41 +439,51 @@ function bindHold(el,down,up){
 document.querySelectorAll('[data-bit]').forEach(el=>{const bit=+el.dataset.bit;bindHold(el,()=>{buttons|=bit;sendPad()},()=>{buttons&=~bit;sendPad()})});
 document.querySelectorAll('[data-hat]').forEach(el=>{const id=el.id,bit=hatBits[id];bindHold(el,()=>{dpad|=bit;updateHat();sendPad()},()=>{dpad&=~bit;updateHat();sendPad()})});
 [['lt','lt'],['rt','rt']].forEach(([id,key])=>{const el=$(id);bindHold(el,()=>{if(key==='lt')lt=255;else rt=255;sendPad()},()=>{if(key==='lt')lt=0;else rt=0;sendPad()})});
-function setupStick(id,side){
- const el=$(id),knob=el.querySelector('.knob');let pointer=null,anchorX=0,anchorY=0,saved=null;
+function setupStick(id,side,surfaceId){
+ const el=$(id),surface=surfaceId?$(surfaceId):el,knob=el.querySelector('.knob');
+ let pointer=null,anchorX=0,anchorY=0,saved=null;
  function move(e){
-  const r=el.getBoundingClientRect(),max=r.width*.28;
+  const r=el.getBoundingClientRect(),max=Math.max(16,r.width*.28);
   let dx=e.clientX-anchorX,dy=e.clientY-anchorY;
   const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}
   knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
-  const scale=v=>{const a=Math.abs(v),d=stickDeadzone;if(a<=d)return 128;const n=Math.sign(v)*((a-d)/(1-d));return Math.round(128+n*127)};
+  const scale=v=>{const a=Math.abs(v),d=stickDeadzone;if(a<=d)return 128;const n=Math.sign(v)*((a-d)/(1-d));return Math.max(0,Math.min(255,Math.round(128+n*127)))};
   const x=scale(dx/max),y=scale(dy/max);
-  if(side==='left'){lx=x;ly=y}else{rx=x;ry=y}sendPad();
+  if(side==='left'){lx=x;ly=y}else{rx=x;ry=y}
+  sendPad();
  }
  function release(){
+  if(pointer===null)return;
   pointer=null;knob.style.transform='translate(-50%,-50%)';
   if(saved){el.style.left=saved.left;el.style.right=saved.right;el.style.top=saved.top;el.style.bottom=saved.bottom;saved=null}
-  if(side==='left'){lx=128;ly=128}else{rx=128;ry=128}sendPad();
+  if(side==='left'){lx=128;ly=128}else{rx=128;ry=128}
+  sendPad();
  }
- el.addEventListener('pointerdown',e=>{
-  if(editing)return;e.preventDefault();pointer=e.pointerId;
+ surface.addEventListener('pointerdown',e=>{
+  if(editing||pointer!==null)return;
+  e.preventDefault();pointer=e.pointerId;
   const parent=el.parentElement.getBoundingClientRect(),b=el.getBoundingClientRect(),half=b.width/2;
   saved={left:el.style.left,right:el.style.right,top:el.style.top,bottom:el.style.bottom};
   anchorX=Math.max(parent.left+half,Math.min(parent.right-half,e.clientX));
   anchorY=Math.max(parent.top+half,Math.min(parent.bottom-half,e.clientY));
-  el.style.left=(anchorX-parent.left-half)+'px';el.style.top=(anchorY-parent.top-half)+'px';el.style.right='auto';el.style.bottom='auto';
-  el.setPointerCapture(pointer);move(e);
+  el.style.left=(anchorX-parent.left-half)+'px';
+  el.style.top=(anchorY-parent.top-half)+'px';
+  el.style.right='auto';el.style.bottom='auto';
+  try{surface.setPointerCapture(e.pointerId)}catch(_){}
+  move(e);
  });
- el.addEventListener('pointermove',e=>{if(pointer===e.pointerId)move(e)});
- el.addEventListener('pointerup',e=>{if(pointer===e.pointerId)release()});
- el.addEventListener('pointercancel',release);
- el.addEventListener('lostpointercapture',()=>{if(pointer!==null)release()});
+ surface.addEventListener('pointermove',e=>{if(pointer===e.pointerId)move(e)});
+ surface.addEventListener('pointerup',e=>{if(pointer===e.pointerId)release()});
+ surface.addEventListener('pointercancel',e=>{if(pointer===e.pointerId)release()});
+ surface.addEventListener('lostpointercapture',()=>{if(pointer!==null)release()});
 }
-setupStick('leftStick','left');setupStick('leftStick','left');setupStick('rightStick','right');
+setupStick('leftStick','left','leftStickZone');
+setupStick('rightStick','right');
 function setMode(mode){
  activeMode=mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
  ['gamepad','wheel','mouse','keyboard'].forEach(m=>$(m+'Board').classList.toggle('active',m===mode));
  $('modeLabel').textContent=mode.toUpperCase();$('gameTiltBtn').style.display=mode==='gamepad'?'inline-flex':'none';
+ if(mode==='keyboard')setKeyPage('main');
  if(gyroOn){if(mode==='keyboard')toggleGyro(false);else{gyroMode=mode==='mouse'?'airmouse':'steer';try{Android.setMotionMode(gyroMode);Android.setGyroEnabled(true,gyroSensitivity)}catch(e){}}}
 }
 function setStyle(style){$('app').classList.toggle('ps',style==='ps');localStorage.setItem('style',style);if(style==='ps'){$('btnY').textContent='△';$('btnX').textContent='□';$('btnB').textContent='○';$('btnA').textContent='×'}else{$('btnY').textContent='Y';$('btnX').textContent='X';$('btnB').textContent='B';$('btnA').textContent='A'}}
@@ -470,8 +494,6 @@ function onNativeStatus(message){$('statusText').textContent=message;$('statusDo
 function toggleGyro(force){gyroOn=typeof force==='boolean'?force:!gyroOn;try{Android.setGyroEnabled(gyroOn,1.25)}catch(e){}$('gyroBtn').textContent=gyroOn?'DISABLE GYRO':'ENABLE GYRO';$('gyroState').textContent=gyroOn?'Gyro active':'Gyro off'}
 function centerGyro(){try{Android.centerMotion()}catch(e){}setGyroAngle(128)}
 function setGyroAngle(value){const angle=(value-128)*1.05;$('wheel').style.transform='rotate('+angle+'deg)';send('W|'+value)}
-function mouseClick(button){send('M|'+button+'|0|0|0');setTimeout(()=>send('M|0|0|0|0'),75)}
-function mouseWheel(direction){send('M|0|0|0|'+direction)}
 let mousePointers=new Map(),mouseGesture=null;
 function mouseClick(button){send('M|'+button+'|0|0|0');setTimeout(()=>send('M|0|0|0|0'),45)}
 function mouseWheel(direction){send('M|0|0|0|'+direction)}
@@ -732,6 +754,7 @@ applySavedSettings();
 if(storageBool('autoConnect',false)){
   setTimeout(()=>trySavedConnection(false),900);
 }
+setInterval(()=>{if(connectionReady)send('H|1')},1500);
 setInterval(()=>{
   try{
     const s=Android.getStatus();
@@ -742,4 +765,4 @@ setInterval(()=>{
 
 </script>
 </body>
-</html>document.querySelectorAll('[data-key]').forEach(el=>
+</html>
