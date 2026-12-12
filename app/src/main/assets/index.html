@@ -577,6 +577,10 @@ function persistConnection(){
   localStorage.setItem('host',$('host').value.trim());
   localStorage.setItem('port',$('port').value.trim()||'26760');
 }
+window.onPcDiscovered=function(host,port){
+  $('host').value=host;$('port').value=String(port);persistConnection();
+  onNativeStatus('Found Windows PC at '+host+':'+port);
+};
 function openAdvanced(){
   $('settingsModal').classList.add('open');
   $('autoConnect').checked=storageBool('autoConnect',false);
