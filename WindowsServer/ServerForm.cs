@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Drawing;
 using System.IO;
 using System.IO.Ports;
@@ -16,7 +18,6 @@ namespace RedmiGamepadServer
     internal sealed class ServerForm : Form
     {
         private readonly InputBackend _input = new InputBackend();
-        private readonly TextBox _pin = new TextBox();
         private readonly NumericUpDown _port = new NumericUpDown();
         private readonly ComboBox _comPorts = new ComboBox();
         private readonly Label _addresses = new Label();
@@ -26,13 +27,17 @@ namespace RedmiGamepadServer
         private TcpListener _listener;
         private CancellationTokenSource _networkStop;
         private SerialPort _serialPort;
+        private UdpClient _discovery;
+        private readonly object _trustLock = new object();
+        private readonly Dictionary<string, string> _trustedDevices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private string TrustedFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RedmiGamepadServer", "trusted-devices.txt");
 
-        private string CurrentPin
+        private int CurrentPort
         {
             get
             {
-                if (InvokeRequired) return (string)Invoke(new Func<string>(() => _pin.Text.Trim()));
-                return _pin.Text.Trim();
+                if (InvokeRequired) return (int)Invoke(new Func<int>(() => (int)_port.Value));
+                return (int)_port.Value;
             }
         }
 
@@ -47,8 +52,8 @@ namespace RedmiGamepadServer
             Font = new Font("Segoe UI", 9F);
             BuildUi();
 
-            _pin.Text = new Random().Next(100000, 999999).ToString();
             _port.Value = 26760;
+            LoadTrustedDevices();
             RefreshAddresses();
             RefreshComPorts();
 
@@ -57,7 +62,8 @@ namespace RedmiGamepadServer
             _driver.Text = ready ? driverMessage : driverMessage + "  Keyboard/mouse still work.";
             _driver.ForeColor = ready ? Color.FromArgb(75, 218, 164) : Color.FromArgb(255, 186, 104);
             Log(ready ? "Virtual gamepad started." : driverMessage);
-            Log("Enter this pairing code in the Android app: " + _pin.Text);
+            Log("New phones are approved once on this PC. Approved phones reconnect without a code.");
+            StartNetwork();
         }
 
         private void BuildUi()
@@ -139,18 +145,12 @@ namespace RedmiGamepadServer
             root.Controls.Add(bluetooth, 0, 2);
 
             var status = Card("STATUS / PAIRING");
-            status.Controls.Add(new Label { Text = "Pair code:", ForeColor = Muted, Location = new Point(14, 18), AutoSize = true });
-            _pin.Location = new Point(88, 14);
-            _pin.Size = new Size(110, 27);
-            _pin.MaxLength = 8;
-            _pin.BackColor = Color.FromArgb(9, 14, 22);
-            _pin.ForeColor = Color.White;
-            _pin.BorderStyle = BorderStyle.FixedSingle;
-            status.Controls.Add(_pin);
-            status.Controls.Add(new Label { Text = "Connection:", ForeColor = Muted, Location = new Point(221, 18), AutoSize = true });
+            status.Controls.Add(new Label { Text = "Device trust:", ForeColor = Muted, Location = new Point(14, 18), AutoSize = true });
+            status.Controls.Add(new Label { Text = "Approve a new phone here once; trusted phones reconnect directly.", ForeColor = Color.FromArgb(125, 181, 255), Location = new Point(105, 18), Size = new Size(545, 22), AutoSize = false });
+            status.Controls.Add(new Label { Text = "Connection:", ForeColor = Muted, Location = new Point(14, 45), AutoSize = true });
             _state.Text = "Waiting for phone…";
-            _state.Location = new Point(300, 18);
-            _state.Size = new Size(350, 25);
+            _state.Location = new Point(105, 45);
+            _state.Size = new Size(545, 22);
             _state.ForeColor = Color.FromArgb(75, 218, 164);
             status.Controls.Add(_state);
             root.Controls.Add(status, 0, 3);
@@ -194,6 +194,101 @@ namespace RedmiGamepadServer
             };
         }
 
+        private void LoadTrustedDevices()
+        {
+            try
+            {
+                if (!File.Exists(TrustedFile)) return;
+                foreach (string line in File.ReadAllLines(TrustedFile))
+                {
+                    string[] parts = line.Split('|');
+                    if (parts.Length == 2 && parts[0].Length >= 8 && parts[1].Length >= 20)
+                        _trustedDevices[parts[0]] = parts[1];
+                }
+                Log("Loaded " + _trustedDevices.Count + " trusted phone(s).");
+            }
+            catch (Exception ex) { Log("Could not load trusted phones: " + ex.Message); }
+        }
+
+        private string AuthorizeDevice(string deviceId, string suppliedToken, string source)
+        {
+            lock (_trustLock)
+            {
+                string existing;
+                if (_trustedDevices.TryGetValue(deviceId, out existing))
+                    return StringComparer.Ordinal.Equals(existing, suppliedToken) ? existing : null;
+            }
+            if (!string.IsNullOrEmpty(suppliedToken)) return null;
+
+            bool approved = false;
+            Action ask = () =>
+            {
+                if (IsDisposed) return;
+                var result = MessageBox.Show(this,
+                    "Allow this phone to control this PC?\r\n\r\nDevice: " + deviceId + "\r\nConnection: " + source +
+                    "\r\n\r\nChoose Yes only if this is your phone. The approval is remembered on this PC.",
+                    "Redmi Gamepad — approve trusted phone", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                approved = result == DialogResult.Yes;
+            };
+            try
+            {
+                if (InvokeRequired) Invoke(ask);
+                else ask();
+            }
+            catch { return null; }
+            if (!approved) return null;
+
+            byte[] secret = new byte[32];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(secret);
+            string token = Convert.ToBase64String(secret);
+            lock (_trustLock)
+            {
+                _trustedDevices[deviceId] = token;
+                try
+                {
+                    string directory = Path.GetDirectoryName(TrustedFile);
+                    Directory.CreateDirectory(directory);
+                    File.WriteAllLines(TrustedFile, _trustedDevices.Select(p => p.Key + "|" + p.Value).ToArray());
+                }
+                catch (Exception ex) { Log("Could not save phone trust: " + ex.Message); }
+            }
+            Log("Phone approved and saved as trusted: " + deviceId);
+            return token;
+        }
+
+        private void StartDiscovery()
+        {
+            if (_discovery != null) return;
+            try
+            {
+                var udp = new UdpClient(26761);
+                udp.EnableBroadcast = true;
+                _discovery = udp;
+                Task.Run(() => DiscoveryLoop(udp));
+                Log("PC discovery listening on UDP 26761.");
+            }
+            catch (Exception ex) { Log("PC discovery could not start: " + ex.Message); }
+        }
+
+        private void DiscoveryLoop(UdpClient udp)
+        {
+            var remote = new IPEndPoint(IPAddress.Any, 0);
+            try
+            {
+                while (true)
+                {
+                    byte[] request = udp.Receive(ref remote);
+                    string message = Encoding.UTF8.GetString(request);
+                    if (message != "REDMI_GAMEPAD_DISCOVER") continue;
+                    byte[] reply = Encoding.UTF8.GetBytes("REDMI_GAMEPAD|" + CurrentPort);
+                    udp.Send(reply, reply.Length, remote);
+                }
+            }
+            catch (ObjectDisposedException) { }
+            catch (SocketException) { }
+            catch (Exception ex) { Log("PC discovery error: " + ex.Message); }
+        }
+
         private void RefreshAddresses()
         {
             try
@@ -228,7 +323,8 @@ namespace RedmiGamepadServer
                 var listener = _listener;
                 var token = _networkStop.Token;
                 Task.Run(() => AcceptLoop(listener, token));
-                SetState("Network listening on port " + _port.Value);
+                StartDiscovery();
+                SetState("Network listening on TCP " + _port.Value + " (PC discovery enabled)");
                 Log("Network listener started on TCP " + _port.Value + ".");
             }
             catch (Exception ex)
@@ -267,6 +363,8 @@ namespace RedmiGamepadServer
             try { _listener?.Stop(); } catch { }
             _listener = null;
             _networkStop = null;
+            try { _discovery?.Close(); } catch { }
+            _discovery = null;
             SetState("Network stopped");
             Log("Network listener stopped.");
         }
@@ -320,18 +418,26 @@ namespace RedmiGamepadServer
                 using (var reader = new StreamReader(stream, Encoding.UTF8, false, 4096, true))
                 using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, true) { AutoFlush = true })
                 {
-                    string auth = reader.ReadLine();
-                    if (auth == null || !auth.StartsWith("AUTH|", StringComparison.Ordinal) ||
-                        auth.Substring(5).Trim() != CurrentPin)
+                    string hello = reader.ReadLine();
+                    string[] parts = (hello ?? "").Split('|');
+                    if (parts.Length < 2 || parts[0] != "HELLO" || parts[1].Length < 8 || parts[1].Length > 80)
                     {
-                        writer.WriteLine("ERR|Wrong pairing code. Check the Windows server window.");
-                        Log("Rejected connection with invalid pairing code: " + source);
+                        writer.WriteLine("ERR|Invalid controller identity. Update the Android app.");
+                        Log("Rejected invalid identity handshake: " + source);
+                        return;
+                    }
+                    string suppliedToken = parts.Length > 2 ? parts[2] : "";
+                    string trustedToken = AuthorizeDevice(parts[1], suppliedToken, source);
+                    if (trustedToken == null)
+                    {
+                        writer.WriteLine("ERR|Phone was not approved. Accept the Windows trust prompt and reconnect.");
+                        Log("Rejected unapproved controller: " + source);
                         return;
                     }
 
-                    writer.WriteLine("OK|Paired");
+                    writer.WriteLine("OK|TOKEN|" + trustedToken);
                     SetState("Connected: " + source);
-                    Log("Phone authenticated: " + source);
+                    Log("Trusted phone connected: " + source);
 
                     string line;
                     while ((line = reader.ReadLine()) != null)

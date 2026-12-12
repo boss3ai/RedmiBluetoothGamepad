@@ -114,7 +114,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
 .logo{width:27px;height:27px;flex:none}
 .status{font-size:10px;max-width:none;min-width:0;flex:1}
 .topSettings{width:76px;min-width:76px;max-width:76px;height:30px;padding:0 5px;flex:none;font-size:9px;letter-spacing:.02em}
-.connection{display:grid;grid-template-columns:minmax(0,1fr) 38px 54px minmax(64px,auto) 30px 25px;gap:4px;padding:4px;min-width:0;min-height:42px;height:42px}
+.connection{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(82px,auto) 38px 27px;gap:4px;padding:4px;min-width:0;min-height:42px;height:42px}
 .connection input{width:100%;min-width:0;max-width:none;flex:none;padding:6px 5px;font-size:10px}
 .connection .action{min-width:0;padding:6px 5px;font-size:8px;text-align:center}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0;min-height:42px;height:42px;flex:none}
@@ -136,7 +136,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
  .brand{font-size:9px;letter-spacing:.03em;gap:4px}
  .status{font-size:8px}
  .topSettings{height:28px;width:66px;min-width:66px;max-width:66px;font-size:8px}
- .connection{grid-template-columns:minmax(0,1fr) 32px 46px minmax(58px,auto) 27px 22px;gap:3px;height:39px;min-height:39px;padding:3px}
+ .connection{grid-template-columns:minmax(0,1fr) 32px minmax(72px,auto) 34px 22px;gap:3px;height:39px;min-height:39px;padding:3px}
  .connection input{font-size:9px;padding:5px 3px}
  .connection .action{font-size:7px;padding:5px 2px}
  .modes{height:40px;min-height:40px;gap:3px}
@@ -168,7 +168,7 @@ body{min-height:0}
 .top{position:absolute;left:7px;right:7px;top:3px;width:auto;height:32px;min-height:32px;display:flex;flex-direction:row;align-items:center;overflow:hidden;z-index:60}
 .topSettings{position:absolute;right:0;top:1px;width:30px;height:29px;min-width:30px;max-width:30px;padding:0;z-index:70}
 .status{margin-left:auto;margin-right:80px;max-width:45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.connection{position:absolute;left:7px;right:7px;top:39px;width:auto;height:39px;min-height:39px;max-height:39px;display:grid;grid-template-columns:minmax(0,1fr) 34px 48px minmax(58px,auto) 28px 24px;gap:3px;padding:3px;z-index:60;overflow:hidden}
+.connection{position:absolute;left:7px;right:7px;top:39px;width:auto;height:39px;min-height:39px;max-height:39px;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(82px,auto) 38px 26px;gap:3px;padding:3px;z-index:60;overflow:hidden}
 .connection input{display:block;width:100%;min-width:0;max-width:none;height:29px;min-height:29px;padding:5px 4px;box-sizing:border-box;font-size:9px}
 .connection .action{display:block;width:100%;min-width:0;height:29px;min-height:29px;padding:4px 2px;font-size:8px;white-space:nowrap;overflow:hidden}
 .modes{position:absolute;left:7px;right:7px;top:82px;width:auto;height:40px;min-height:40px;max-height:40px;display:flex;flex-direction:row;flex-wrap:nowrap;gap:4px;padding:0;z-index:80;overflow:visible}
@@ -191,7 +191,7 @@ body{min-height:0}
  .logo{width:23px;height:23px}
  .status{font-size:8px;max-width:38%;margin-right:31px}
  .topSettings{width:27px;min-width:27px;max-width:27px}
- .connection{left:5px;right:5px;grid-template-columns:minmax(0,1fr) 29px 42px minmax(52px,auto) 25px 21px;gap:2px}
+ .connection{left:5px;right:5px;grid-template-columns:minmax(0,1fr) 32px minmax(72px,auto) 34px 22px;gap:2px}
  .connection input{font-size:8px;padding:4px 3px}
  .connection .action{font-size:7px;padding:3px 1px}
  .modes{left:5px;right:5px;gap:3px}
@@ -215,6 +215,26 @@ body{min-height:0}
  .sheet{max-height:calc(100vh - 12px)}
 }
 
+#mouseBoard{touch-action:none}
+#mouseBoard .touchpad{position:absolute;inset:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 35%,#243752,#0d1522 78%);font-size:10px;letter-spacing:.12em;touch-action:none;z-index:1}
+#mouseBoard .mouseActions{z-index:4;bottom:5px;left:5px;right:5px;gap:4px}
+#mouseBoard .mouseActions .action{padding:6px 5px;font-size:8px}
+#gamepadBoard .stick{touch-action:none}
+#keyboardBoard{touch-action:none}
+#keyboardBoard .keyPageTabs{position:absolute;top:2px;left:4px;right:4px;height:26px;display:flex;gap:4px;z-index:5}
+#keyboardBoard .keyPage{flex:1;border:1px solid #354a66;border-radius:6px;background:#111b29;color:#93a7c3;font-size:8px;font-weight:900;letter-spacing:.08em}
+#keyboardBoard .keyPage.active{background:#234574;border-color:#5794e8;color:#fff}
+#keyboardBoard .keys{position:absolute;inset:31px 4px 4px;display:block;overflow:hidden;touch-action:none}
+#keyboardBoard .keyLayout{position:absolute;inset:0;display:none;flex-direction:column;gap:3px}
+#keyboardBoard .keyLayout.active{display:flex}
+#keyboardBoard .keyRow{display:flex;flex:1;min-height:0;gap:3px}
+#keyboardBoard .key{flex:1 1 0;min-width:0;min-height:0;height:auto;padding:1px;border:1px solid #4a607d;border-radius:6px;background:linear-gradient(145deg,#30435d,#172437);color:#e8f0fc;font-size:clamp(7px,1.45vw,12px);font-weight:850;box-shadow:0 2px 5px #0007;white-space:nowrap;overflow:hidden;touch-action:none;user-select:none}
+#keyboardBoard .key.keyWide{flex:1.65 1 0}
+#keyboardBoard .key.keySpace{flex:4 1 0}
+#keyboardBoard .key.keyDouble{flex:2 1 0}
+#keyboardBoard .key.down{background:linear-gradient(145deg,#477fc4,#24466e);border-color:#8dbaff;transform:translateY(1px);box-shadow:inset 0 0 12px #78aaff33}
+#keyboardBoard .key:active{filter:brightness(1.2)}
+@media(max-height:430px){#keyboardBoard .keyPageTabs{height:22px}#keyboardBoard .keys{top:26px}#keyboardBoard .key{font-size:clamp(6px,1.25vw,10px)}}
 </style>
 </head>
 <body>
@@ -225,10 +245,9 @@ body{min-height:0}
     <button class="action topSettings" onclick="openAdvanced()" aria-label="Advanced settings" title="Advanced settings">⚙ SETTINGS</button>
   </div>
   <div class="connection">
-    <input id="host" placeholder="Windows PC IP" autocomplete="off" value="">
+    <input id="host" placeholder="PC IP (blank = find PC)" autocomplete="off" value="">
     <input id="port" placeholder="Port" inputmode="numeric" value="26760" style="max-width:65px;flex:0.55">
-    <input id="pin" placeholder="Pair code" inputmode="numeric" maxlength="8" style="max-width:90px;flex:0.7">
-    <button class="action primary" onclick="connectNetwork()">WI-FI / USB</button>
+    <button class="action primary" onclick="connectNetwork()">FIND / CONNECT</button>
     <button class="action" onclick="connectBluetooth()">BT</button>
     <button class="action disconnect" onclick="disconnect()">×</button>
   </div>
@@ -241,6 +260,7 @@ body{min-height:0}
   <div class="stage">
     <div class="stageTools">
       <span class="hint">CONTROLLER OPTIONS</span>
+      <button class="action" id="gameTiltBtn" onclick="toggleGameTilt()">TILT OFF</button>
       <button class="action" id="editBtn" onclick="toggleEdit()">EDIT LAYOUT</button>
       <select id="style" onchange="setStyle(this.value)"><option value="xbox">XBOX STYLE</option><option value="ps">PLAYSTATION</option></select>
     </div>
@@ -266,19 +286,93 @@ body{min-height:0}
     </div>
     <div class="board" id="wheelBoard">
       <div class="wheel" id="wheel"><div class="wheelLabel">STEERING</div></div>
-      <div class="wheelControls"><button class="action primary" id="gyroBtn" onclick="toggleGyro()">ENABLE GYRO</button><button class="action" onclick="centerGyro()">CENTER</button><span class="gyroState" id="gyroState">Gyro off</span></div>
-      <div class="footer">Rotate the phone in its screen plane to steer</div>
+      <div class="wheelControls"><button class="action primary" id="gyroBtn" onclick="toggleGyro()">ENABLE TILT</button><button class="action" onclick="centerGyro()">CENTER</button><span class="gyroState" id="gyroState">Tilt off</span></div>
+      <div class="footer">Tilt the phone left or right. Steering is sent to the controller's left stick.</div>
     </div>
     <div class="board" id="mouseBoard">
-      <div class="touchpad" id="touchpad">TOUCH & DRAG TO MOVE</div>
-      <div class="mouseActions"><button class="action primary" onclick="mouseClick(1)">LEFT CLICK</button><button class="action" onclick="mouseClick(2)">RIGHT CLICK</button><button class="action" onclick="mouseWheel(1)">SCROLL +</button><button class="action" onclick="mouseWheel(-1)">SCROLL −</button></div>
+      <div class="touchpad" id="touchpad">TAP · DRAG · TWO-FINGER SCROLL</div>
+      <div class="mouseActions">
+        <button class="action primary" onclick="mouseClick(1)">LEFT</button>
+        <button class="action" onclick="mouseClick(2)">RIGHT</button>
+        <button class="action" onclick="mouseWheel(1)">SCROLL ↑</button>
+        <button class="action" onclick="mouseWheel(-1)">SCROLL ↓</button>
+        <button class="action" id="airMouseBtn" onclick="toggleAirMouse()">AIR MOUSE OFF</button>
+      </div>
     </div>
     <div class="board" id="keyboardBoard">
-      <div class="keys">
-        <button class="key" data-key="87">W</button><button class="key" data-key="65">A</button><button class="key" data-key="83">S</button><button class="key" data-key="68">D</button>
-        <button class="key" data-key="32">SPACE</button><button class="key" data-key="13">ENTER</button>
-        <button class="key" data-key="69">E</button><button class="key" data-key="27">ESC</button>
-        <button class="key wide" data-key="16">SHIFT</button><button class="key wide" data-key="17">CTRL</button>
+      <div class="keyPageTabs">
+        <button class="keyPage active" data-key-page="main" onclick="setKeyPage('main')">MAIN</button>
+        <button class="keyPage" data-key-page="nav" onclick="setKeyPage('nav')">NAVIGATION</button>
+        <button class="keyPage" data-key-page="num" onclick="setKeyPage('num')">NUMPAD</button>
+      </div>
+      <div class="keys" id="keybed">
+        <div class="keyLayout active" id="keyMain">
+          <div class="keyRow">
+            <button class="key" data-key="27">ESC</button>
+            <button class="key" data-key="112">F1</button><button class="key" data-key="113">F2</button><button class="key" data-key="114">F3</button><button class="key" data-key="115">F4</button>
+            <button class="key" data-key="116">F5</button><button class="key" data-key="117">F6</button><button class="key" data-key="118">F7</button><button class="key" data-key="119">F8</button>
+            <button class="key" data-key="120">F9</button><button class="key" data-key="121">F10</button><button class="key" data-key="122">F11</button><button class="key" data-key="123">F12</button>
+            <button class="key" data-key="44">PRT</button>
+          </div>
+          <div class="keyRow">
+            <button class="key" data-key="192">~</button>
+            <button class="key" data-key="49">1</button><button class="key" data-key="50">2</button><button class="key" data-key="51">3</button><button class="key" data-key="52">4</button><button class="key" data-key="53">5</button>
+            <button class="key" data-key="54">6</button><button class="key" data-key="55">7</button><button class="key" data-key="56">8</button><button class="key" data-key="57">9</button><button class="key" data-key="48">0</button>
+            <button class="key" data-key="189">-</button><button class="key" data-key="187">=</button><button class="key keyWide" data-key="8">⌫</button>
+          </div>
+          <div class="keyRow">
+            <button class="key keyWide" data-key="9">TAB</button>
+            <button class="key" data-key="81">Q</button><button class="key" data-key="87">W</button><button class="key" data-key="69">E</button><button class="key" data-key="82">R</button><button class="key" data-key="84">T</button><button class="key" data-key="89">Y</button><button class="key" data-key="85">U</button><button class="key" data-key="73">I</button><button class="key" data-key="79">O</button><button class="key" data-key="80">P</button>
+            <button class="key" data-key="219">[</button><button class="key" data-key="221">]</button><button class="key" data-key="220">\</button>
+          </div>
+          <div class="keyRow">
+            <button class="key keyWide" data-key="20">CAPS</button>
+            <button class="key" data-key="65">A</button><button class="key" data-key="83">S</button><button class="key" data-key="68">D</button><button class="key" data-key="70">F</button><button class="key" data-key="71">G</button><button class="key" data-key="72">H</button><button class="key" data-key="74">J</button><button class="key" data-key="75">K</button><button class="key" data-key="76">L</button>
+            <button class="key" data-key="186">;</button><button class="key" data-key="222">'</button><button class="key keyWide" data-key="13">ENTER</button>
+          </div>
+          <div class="keyRow">
+            <button class="key keyWide" data-key="16">SHIFT</button>
+            <button class="key" data-key="90">Z</button><button class="key" data-key="88">X</button><button class="key" data-key="67">C</button><button class="key" data-key="86">V</button><button class="key" data-key="66">B</button><button class="key" data-key="78">N</button><button class="key" data-key="77">M</button><button class="key" data-key="188">,</button><button class="key" data-key="190">.</button><button class="key" data-key="191">/</button>
+            <button class="key keyWide" data-key="16">SHIFT</button>
+          </div>
+          <div class="keyRow">
+            <button class="key" data-key="17">CTRL</button><button class="key" data-key="91">WIN</button><button class="key" data-key="18">ALT</button>
+            <button class="key keySpace" data-key="32">SPACE</button>
+            <button class="key" data-key="165">ALT GR</button><button class="key" data-key="93">MENU</button><button class="key" data-key="17">CTRL</button>
+            <button class="key" data-key="37">◀</button><button class="key" data-key="38">▲</button><button class="key" data-key="40">▼</button><button class="key" data-key="39">▶</button>
+          </div>
+        </div>
+        <div class="keyLayout" id="keyNav">
+          <div class="keyRow">
+            <button class="key" data-key="45">INSERT</button><button class="key" data-key="36">HOME</button><button class="key" data-key="33">PG UP</button>
+            <button class="key" data-key="44">PRT SC</button><button class="key" data-key="145">SCROLL</button><button class="key" data-key="19">PAUSE</button>
+          </div>
+          <div class="keyRow">
+            <button class="key" data-key="46">DELETE</button><button class="key" data-key="35">END</button><button class="key" data-key="34">PG DN</button>
+            <button class="key" data-key="37">LEFT</button><button class="key" data-key="38">UP</button><button class="key" data-key="40">DOWN</button><button class="key" data-key="39">RIGHT</button>
+          </div>
+          <div class="keyRow">
+            <button class="key keyWide" data-key="17">CTRL</button><button class="key keyWide" data-key="16">SHIFT</button><button class="key keyWide" data-key="18">ALT</button>
+            <button class="key" data-key="13">ENTER</button><button class="key" data-key="8">BACKSPACE</button><button class="key" data-key="27">ESC</button>
+          </div>
+        </div>
+        <div class="keyLayout" id="keyNum">
+          <div class="keyRow">
+            <button class="key" data-key="144">NUM LOCK</button><button class="key" data-key="111">/</button><button class="key" data-key="106">*</button><button class="key" data-key="109">−</button>
+          </div>
+          <div class="keyRow">
+            <button class="key" data-key="103">7</button><button class="key" data-key="104">8</button><button class="key" data-key="105">9</button><button class="key" data-key="107">+</button>
+          </div>
+          <div class="keyRow">
+            <button class="key" data-key="100">4</button><button class="key" data-key="101">5</button><button class="key" data-key="102">6</button><button class="key keyTall" data-key="13">ENTER</button>
+          </div>
+          <div class="keyRow">
+            <button class="key" data-key="97">1</button><button class="key" data-key="98">2</button><button class="key" data-key="99">3</button>
+          </div>
+          <div class="keyRow">
+            <button class="key keyDouble" data-key="96">0</button><button class="key" data-key="110">.</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -312,7 +406,7 @@ body{min-height:0}
       <button class="action" onclick="resetLayout()">RESET CONTROLLER LAYOUT</button>
       <button class="action" onclick="saveAdvanced()">SAVE SETTINGS</button>
     </div>
-    <div style="font-size:9px;color:#8192aa;margin-top:10px">Advanced options are saved locally on this phone. Bluetooth auto-connect uses the last paired PC selected.</div>
+    <div style="font-size:9px;color:#8192aa;margin-top:10px">Advanced options are saved locally on this phone. The first connection to a new phone is approved once in the Windows companion; saved phones reconnect without a code.</div>
   </div>
 </div>
 <script>
@@ -332,34 +426,122 @@ document.querySelectorAll('[data-bit]').forEach(el=>{const bit=+el.dataset.bit;b
 document.querySelectorAll('[data-hat]').forEach(el=>{const id=el.id,bit=hatBits[id];bindHold(el,()=>{dpad|=bit;updateHat();sendPad()},()=>{dpad&=~bit;updateHat();sendPad()})});
 [['lt','lt'],['rt','rt']].forEach(([id,key])=>{const el=$(id);bindHold(el,()=>{if(key==='lt')lt=255;else rt=255;sendPad()},()=>{if(key==='lt')lt=0;else rt=0;sendPad()})});
 function setupStick(id,side){
- const el=$(id),knob=el.querySelector('.knob');let pointer=null;
- function move(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.28;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}
+ const el=$(id),knob=el.querySelector('.knob');let pointer=null,anchorX=0,anchorY=0,saved=null;
+ function move(e){
+  const r=el.getBoundingClientRect(),max=r.width*.28;
+  let dx=e.clientX-anchorX,dy=e.clientY-anchorY;
+  const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}
   knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
-  const scale=(v)=>{const a=Math.abs(v),d=stickDeadzone;if(a<=d)return 128;const n=Math.sign(v)*((a-d)/(1-d));return Math.round(128+n*127)};const x=scale(dx/max),y=scale(dy/max);
-  if(side==='left'){lx=x;ly=y}else{rx=x;ry=y}sendPad()}
- function release(){pointer=null;knob.style.transform='translate(-50%,-50%)';if(side==='left'){lx=128;ly=128}else{rx=128;ry=128}sendPad()}
- el.addEventListener('pointerdown',e=>{if(editing)return;e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);move(e)});
+  const scale=v=>{const a=Math.abs(v),d=stickDeadzone;if(a<=d)return 128;const n=Math.sign(v)*((a-d)/(1-d));return Math.round(128+n*127)};
+  const x=scale(dx/max),y=scale(dy/max);
+  if(side==='left'){lx=x;ly=y}else{rx=x;ry=y}sendPad();
+ }
+ function release(){
+  pointer=null;knob.style.transform='translate(-50%,-50%)';
+  if(saved){el.style.left=saved.left;el.style.right=saved.right;el.style.top=saved.top;el.style.bottom=saved.bottom;saved=null}
+  if(side==='left'){lx=128;ly=128}else{rx=128;ry=128}sendPad();
+ }
+ el.addEventListener('pointerdown',e=>{
+  if(editing)return;e.preventDefault();pointer=e.pointerId;
+  const parent=el.parentElement.getBoundingClientRect(),b=el.getBoundingClientRect(),half=b.width/2;
+  saved={left:el.style.left,right:el.style.right,top:el.style.top,bottom:el.style.bottom};
+  anchorX=Math.max(parent.left+half,Math.min(parent.right-half,e.clientX));
+  anchorY=Math.max(parent.top+half,Math.min(parent.bottom-half,e.clientY));
+  el.style.left=(anchorX-parent.left-half)+'px';el.style.top=(anchorY-parent.top-half)+'px';el.style.right='auto';el.style.bottom='auto';
+  el.setPointerCapture(pointer);move(e);
+ });
  el.addEventListener('pointermove',e=>{if(pointer===e.pointerId)move(e)});
  el.addEventListener('pointerup',e=>{if(pointer===e.pointerId)release()});
  el.addEventListener('pointercancel',release);
+ el.addEventListener('lostpointercapture',()=>{if(pointer!==null)release()});
 }
-setupStick('leftStick','left');setupStick('rightStick','right');
-function setMode(mode){activeMode=mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));['gamepad','wheel','mouse','keyboard'].forEach(m=>$(m+'Board').classList.toggle('active',m===mode));$('modeLabel').textContent=mode.toUpperCase();if(mode!=='wheel'&&gyroOn)toggleGyro(false)}
+setupStick('leftStick','left');setupStick('leftStick','left');setupStick('rightStick','right');
+function setMode(mode){
+ activeMode=mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+ ['gamepad','wheel','mouse','keyboard'].forEach(m=>$(m+'Board').classList.toggle('active',m===mode));
+ $('modeLabel').textContent=mode.toUpperCase();$('gameTiltBtn').style.display=mode==='gamepad'?'inline-flex':'none';
+ if(gyroOn){if(mode==='keyboard')toggleGyro(false);else{gyroMode=mode==='mouse'?'airmouse':'steer';try{Android.setMotionMode(gyroMode)}catch(e){}}}
+}
 function setStyle(style){$('app').classList.toggle('ps',style==='ps');localStorage.setItem('style',style);if(style==='ps'){$('btnY').textContent='△';$('btnX').textContent='□';$('btnB').textContent='○';$('btnA').textContent='×'}else{$('btnY').textContent='Y';$('btnX').textContent='X';$('btnB').textContent='B';$('btnA').textContent='A'}}
-function connectNetwork(){const h=$('host').value.trim(),p=parseInt($('port').value||'26760',10),pin=$('pin').value.trim();if(!h||!pin){onNativeStatus('Enter Windows PC IP and pairing code');return}try{Android.connectWifi(h,p,pin)}catch(e){onNativeStatus('Android bridge unavailable')}}
-function connectBluetooth(){const pin=$('pin').value.trim();if(!pin){onNativeStatus('Enter the Windows pairing code first');return}try{Android.chooseBluetooth(pin)}catch(e){onNativeStatus('Bluetooth bridge unavailable')}}
+function connectNetwork(){try{Android.connectWifi($('host').value.trim(),parseInt($('port').value||'26760',10))}catch(e){onNativeStatus('Android bridge unavailable')}}
+function connectBluetooth(){try{Android.chooseBluetooth()}catch(e){onNativeStatus('Bluetooth bridge unavailable')}}
 function disconnect(){try{Android.disconnect()}catch(e){}}
 function onNativeStatus(message){$('statusText').textContent=message;$('statusDot').classList.toggle('on',/ready/i.test(message));}
 function toggleGyro(force){gyroOn=typeof force==='boolean'?force:!gyroOn;try{Android.setGyroEnabled(gyroOn,1.25)}catch(e){}$('gyroBtn').textContent=gyroOn?'DISABLE GYRO':'ENABLE GYRO';$('gyroState').textContent=gyroOn?'Gyro active':'Gyro off'}
-function centerGyro(){try{Android.centerSteering()}catch(e){}setGyroAngle(128)}
+function centerGyro(){try{Android.centerMotion()}catch(e){}setGyroAngle(128)}
 function setGyroAngle(value){const angle=(value-128)*1.05;$('wheel').style.transform='rotate('+angle+'deg)';send('W|'+value)}
 function mouseClick(button){send('M|'+button+'|0|0|0');setTimeout(()=>send('M|0|0|0|0'),75)}
 function mouseWheel(direction){send('M|0|0|0|'+direction)}
-let touchLast=null;
-$('touchpad').addEventListener('pointerdown',e=>{touchLast={x:e.clientX,y:e.clientY};$('touchpad').setPointerCapture(e.pointerId)});
-$('touchpad').addEventListener('pointermove',e=>{if(!touchLast)return;const dx=Math.round((e.clientX-touchLast.x)*touchSensitivity),dy=Math.round((e.clientY-touchLast.y)*touchSensitivity);touchLast={x:e.clientX,y:e.clientY};if(dx||dy)send('M|0|'+Math.max(-127,Math.min(127,dx))+'|'+Math.max(-127,Math.min(127,dy))+'|0')});
-$('touchpad').addEventListener('pointerup',()=>touchLast=null);$('touchpad').addEventListener('pointercancel',()=>touchLast=null);
-document.querySelectorAll('[data-key]').forEach(el=>{const key=+el.dataset.key;bindHold(el,()=>send('K|'+key+'|1'),()=>send('K|'+key+'|0'))});
+let mousePointers=new Map(),mouseGesture=null;
+function mouseClick(button){send('M|'+button+'|0|0|0');setTimeout(()=>send('M|0|0|0|0'),45)}
+function mouseWheel(direction){send('M|0|0|0|'+direction)}
+const mouseSurface=$('touchpad');
+mouseSurface.addEventListener('pointerdown',e=>{
+ e.preventDefault();mouseSurface.setPointerCapture(e.pointerId);
+ if(mousePointers.size===0)mouseGesture={mode:'tap',moved:false,lastX:e.clientX,lastY:e.clientY,lastCenterY:e.clientY};
+ else if(mousePointers.size===1&&mouseGesture&&mouseGesture.mode==='tap')mouseGesture.mode='twoTap';
+ mousePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+});
+mouseSurface.addEventListener('pointermove',e=>{
+ if(!mousePointers.has(e.pointerId)||!mouseGesture)return;
+ const p=mousePointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;
+ p.x=e.clientX;p.y=e.clientY;
+ if(mousePointers.size>=2){
+  if(mouseGesture.mode==='twoTap'||mouseGesture.mode==='tap')mouseGesture.mode='scroll';
+  const points=Array.from(mousePointers.values()),centerY=points.reduce((a,v)=>a+v.y,0)/points.length;
+  const sy=centerY-mouseGesture.lastCenterY;mouseGesture.lastCenterY=centerY;
+  if(Math.abs(sy)>3){mouseGesture.moved=true;const ticks=Math.max(1,Math.min(6,Math.round(Math.abs(sy)/14)));send('M|0|0|0|'+(-Math.sign(sy)*ticks))}
+ }else{
+  if(mouseGesture.mode==='tap'&&Math.hypot(e.clientX-mouseGesture.lastX,e.clientY-mouseGesture.lastY)>5)mouseGesture.mode='mouse';
+  if(mouseGesture.mode==='mouse'&&(dx||dy)){mouseGesture.moved=true;send('M|0|'+Math.max(-127,Math.min(127,Math.round(dx*touchSensitivity)))+'|'+Math.max(-127,Math.min(127,Math.round(dy*touchSensitivity)))+'|0')}
+ }
+});
+function finishMousePointer(e){
+ if(!mousePointers.has(e.pointerId))return;
+ mousePointers.delete(e.pointerId);
+ if(mousePointers.size===0&&mouseGesture){
+  if(mouseGesture.mode==='tap')mouseClick(1);
+  else if(mouseGesture.mode==='twoTap')mouseClick(2);
+  mouseGesture=null;
+ }
+}
+mouseSurface.addEventListener('pointerup',finishMousePointer);
+mouseSurface.addEventListener('pointercancel',finishMousePointer);
+const keyPointers=new Map(),keyCounts=new Map();
+function pressKey(code){
+ const count=keyCounts.get(code)||0;keyCounts.set(code,count+1);
+ if(count===0)send('K|'+code+'|1');
+ document.querySelectorAll('#keybed [data-key="'+code+'"]').forEach(el=>el.classList.add('down'));
+}
+function releaseKey(code){
+ const count=(keyCounts.get(code)||1)-1;
+ if(count<=0){keyCounts.delete(code);send('K|'+code+'|0');document.querySelectorAll('#keybed [data-key="'+code+'"]').forEach(el=>el.classList.remove('down'))}
+ else keyCounts.set(code,count);
+}
+function setGlideKey(pointerId,code){
+ const old=keyPointers.get(pointerId);if(old===code)return;
+ if(old!==undefined)releaseKey(old);
+ if(code!==null&&code!==undefined){keyPointers.set(pointerId,code);pressKey(code)}
+ else keyPointers.delete(pointerId);
+}
+function releaseAllKeys(){Array.from(keyPointers.keys()).forEach(id=>setGlideKey(id,null))}
+const keybed=$('keybed');
+keybed.addEventListener('pointerdown',e=>{
+ const key=e.target.closest('[data-key]');if(!key)return;e.preventDefault();keybed.setPointerCapture(e.pointerId);setGlideKey(e.pointerId,+key.dataset.key);
+});
+keybed.addEventListener('pointermove',e=>{
+ if(!keyPointers.has(e.pointerId))return;
+ const target=document.elementFromPoint(e.clientX,e.clientY);
+ const key=target&&target.closest?target.closest('#keybed [data-key]'):null;
+ setGlideKey(e.pointerId,key?+key.dataset.key:null);
+});
+function endGlide(e){if(keyPointers.has(e.pointerId))setGlideKey(e.pointerId,null)}
+keybed.addEventListener('pointerup',endGlide);keybed.addEventListener('pointercancel',endGlide);
+function setKeyPage(page){
+ releaseAllKeys();
+ document.querySelectorAll('.keyPage').forEach(b=>b.classList.toggle('active',b.dataset.keyPage===page));
+ $('keyMain').classList.toggle('active',page==='main');$('keyNav').classList.toggle('active',page==='nav');$('keyNum').classList.toggle('active',page==='num');
+}
 function toggleEdit(){editing=!editing;$('gamepadBoard').classList.toggle('editing',editing);$('editBtn').textContent=editing?'SAVE LAYOUT':'EDIT LAYOUT';document.querySelectorAll('.pad-control').forEach(el=>el.classList.toggle('editable',editing));if(!editing)saveLayout()}
 function saveLayout(){const r=$('gamepadBoard').getBoundingClientRect(),obj={};document.querySelectorAll('.pad-control').forEach(el=>{const b=el.getBoundingClientRect();obj[el.id]={x:(b.left-r.left)/r.width,y:(b.top-r.top)/r.height}});localStorage.setItem('customLayout',JSON.stringify(obj))}
 function loadLayout(){try{const obj=JSON.parse(localStorage.getItem('customLayout')||'{}');Object.keys(obj).forEach(id=>{const el=$(id),p=obj[id];if(el&&p&&isFinite(p.x)&&isFinite(p.y)){el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';el.style.right='auto';el.style.bottom='auto'}})}catch(e){}}
@@ -396,7 +578,6 @@ function storageBool(key, fallback){const v=localStorage.getItem(key);return v==
 function persistConnection(){
   localStorage.setItem('host',$('host').value.trim());
   localStorage.setItem('port',$('port').value.trim()||'26760');
-  localStorage.setItem('pin',$('pin').value.trim());
 }
 function openAdvanced(){
   $('settingsModal').classList.add('open');
@@ -432,7 +613,7 @@ function saveAdvanced(){
   gyroSensitivity=Number(vals.gyroSensitivity);invertGyro=vals.invertGyro;
   try{Android.setGyroInverted(invertGyro)}catch(e){}
   try{Android.setKeepAwake(vals.keepAwake)}catch(e){}
-  if(gyroOn){try{Android.setGyroEnabled(true,gyroSensitivity)}catch(e){}}
+  if(gyroOn){try{Android.setMotionMode(gyroMode);Android.setGyroEnabled(true,gyroSensitivity)}catch(e){}}
   setStyle(vals.style);
   closeAdvanced();
   onNativeStatus('Advanced settings saved');
@@ -461,37 +642,28 @@ function scheduleReconnect(){
 function trySavedConnection(isRetry){
   if(manualDisconnect||connectionReady)return;
   stopReconnectTimer();
-  const pin=$('pin').value.trim();
-  if(!pin)return;
   const transport=localStorage.getItem('preferredTransport')||lastTransport||'wifi';
-  lastTransport=transport;
-  lastAttemptAt=Date.now();
-  connectingNow=true;
+  lastTransport=transport;lastAttemptAt=Date.now();connectingNow=true;
   if(transport==='bluetooth'){
     const addr=localStorage.getItem('lastBluetoothAddress')||'';
-    if(!addr){onNativeStatus('Select the paired Bluetooth PC once before enabling Bluetooth auto-connect');return}
-    try{Android.connectBluetoothSaved(addr,pin)}catch(e){connectingNow=false;onNativeStatus('Bluetooth auto-connect unavailable')}
+    if(!addr){connectingNow=false;onNativeStatus('Tap BT once to select your paired Windows PC');return}
+    try{Android.connectBluetoothSaved(addr)}catch(e){connectingNow=false;onNativeStatus('Bluetooth auto-connect unavailable')}
   }else{
-    const host=$('host').value.trim();
-    const port=parseInt($('port').value||'26760',10);
-    if(!host){connectingNow=false;onNativeStatus('Save the Windows PC IP to use auto-connect');return}
-    try{Android.connectWifi(host,port,pin)}catch(e){connectingNow=false;onNativeStatus('Auto-connect failed')}
+    const host=$('host').value.trim(),port=parseInt($('port').value||'26760',10);
+    try{Android.connectWifi(host,port)}catch(e){connectingNow=false;onNativeStatus('Auto-connect failed')}
   }
 }
 function connectNetwork(isAuto){
   connectionReady=false;stopReconnectTimer();
   if(!isAuto){manualDisconnect=false;lastTransport='wifi';localStorage.setItem('preferredTransport','wifi')}
-  persistConnection();
-  if(!$('host').value.trim()||!$('pin').value.trim()){onNativeStatus('Enter Windows PC IP and pairing code');return}
-  connectingNow=true;lastAttemptAt=Date.now();
-  try{Android.connectWifi($('host').value.trim(),parseInt($('port').value||'26760',10),$('pin').value.trim())}
+  persistConnection();connectingNow=true;lastAttemptAt=Date.now();
+  try{Android.connectWifi($('host').value.trim(),parseInt($('port').value||'26760',10))}
   catch(e){connectingNow=false;onNativeStatus('Android bridge unavailable')}
 }
 function connectBluetooth(){
   connectionReady=false;stopReconnectTimer();
   manualDisconnect=false;lastTransport='bluetooth';localStorage.setItem('preferredTransport','bluetooth');persistConnection();
-  if(!$('pin').value.trim()){onNativeStatus('Enter the Windows pairing code first');return}
-  try{Android.chooseBluetooth($('pin').value.trim())}catch(e){onNativeStatus('Bluetooth bridge unavailable')}
+  try{Android.chooseBluetooth()}catch(e){onNativeStatus('Bluetooth bridge unavailable')}
 }
 function onBluetoothChosen(address){
   localStorage.setItem('lastBluetoothAddress',address);
@@ -527,13 +699,22 @@ window.onNativeStatus=function(message){
     if(!manualDisconnect&&!/wrong pairing|enter .*pairing|adapter unavailable|no paired|select .*bluetooth/i.test(message))scheduleReconnect();
   }
 };
-function toggleGyro(force){
-  gyroOn=typeof force==='boolean'?force:!gyroOn;
-  try{Android.setGyroEnabled(gyroOn,gyroSensitivity)}catch(e){}
-  $('gyroBtn').textContent=gyroOn?'DISABLE GYRO':'ENABLE GYRO';
-  $('gyroState').textContent=gyroOn?'Gyro active':'Gyro off';
-  if(storageBool('haptics',false)&&gyroOn)try{Android.vibrate(20)}catch(e){}
+let gyroMode='steer';
+function updateMotionButtons(){
+ $('gameTiltBtn').textContent=gyroOn?'TILT ON':'TILT OFF';
+ $('gyroBtn').textContent=gyroOn?'DISABLE TILT':'ENABLE TILT';
+ $('gyroState').textContent=gyroOn?(gyroMode==='airmouse'?'Air mouse active':'Tilt steering active'):'Motion off';
+ $('airMouseBtn').textContent=gyroOn&&gyroMode==='airmouse'?'AIR MOUSE ON':'AIR MOUSE OFF';
 }
+function toggleGyro(force,mode){
+ if(mode)gyroMode=mode;else gyroMode=activeMode==='mouse'?'airmouse':'steer';
+ gyroOn=typeof force==='boolean'?force:!gyroOn;
+ try{Android.setMotionMode(gyroMode);Android.setGyroEnabled(gyroOn,gyroSensitivity)}catch(e){}
+ updateMotionButtons();
+ if(storageBool('haptics',false)&&gyroOn)try{Android.vibrate(20)}catch(e){}
+}
+function toggleGameTilt(){toggleGyro(!gyroOn,'steer')}
+function toggleAirMouse(){toggleGyro(!(gyroOn&&gyroMode==='airmouse'),'airmouse')}
 function setGyroAngle(value){
   const v=invertGyro?256-value:value;
   const angle=(v-128)*1.05;
@@ -560,4 +741,4 @@ setInterval(()=>{
 
 </script>
 </body>
-</html>
+</html>document.querySelectorAll('[data-key]').forEach(el=>
