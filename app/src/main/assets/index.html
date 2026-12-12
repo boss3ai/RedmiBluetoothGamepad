@@ -113,7 +113,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
 .brand{font-size:11px;letter-spacing:.08em}
 .logo{width:27px;height:27px;flex:none}
 .status{font-size:10px;max-width:none;min-width:0;flex:1}
-.topSettings{width:32px;min-width:32px;height:30px;padding:0;flex:none;font-size:16px}
+.topSettings{width:76px;min-width:76px;max-width:76px;height:30px;padding:0 5px;flex:none;font-size:9px;letter-spacing:.02em}
 .connection{display:grid;grid-template-columns:minmax(0,1fr) 38px 54px minmax(64px,auto) 30px 25px;gap:4px;padding:4px;min-width:0;min-height:42px;height:42px}
 .connection input{width:100%;min-width:0;max-width:none;flex:none;padding:6px 5px;font-size:10px}
 .connection .action{min-width:0;padding:6px 5px;font-size:8px;text-align:center}
@@ -135,7 +135,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
  .logo{width:24px;height:24px}
  .brand{font-size:9px;letter-spacing:.03em;gap:4px}
  .status{font-size:8px}
- .topSettings{height:28px;width:29px;min-width:29px}
+ .topSettings{height:28px;width:66px;min-width:66px;max-width:66px;font-size:8px}
  .connection{grid-template-columns:minmax(0,1fr) 32px 46px minmax(58px,auto) 27px 22px;gap:3px;height:39px;min-height:39px;padding:3px}
  .connection input{font-size:9px;padding:5px 3px}
  .connection .action{font-size:7px;padding:5px 2px}
@@ -151,7 +151,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
  .app{grid-template-rows:29px 36px 36px minmax(90px,1fr) 12px;gap:3px;padding:3px 5px}
  .top{min-height:29px}
  .logo{width:22px;height:22px}
- .topSettings{height:25px;width:27px;min-width:27px}
+ .topSettings{height:25px;width:62px;min-width:62px;max-width:62px;font-size:8px}
  .connection{height:36px;min-height:36px}
  .modes{height:36px;min-height:36px}
  .mode{height:34px;min-height:34px}
@@ -167,7 +167,7 @@ body{min-height:0}
 .app{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100vh;max-height:none;min-height:0;display:block;overflow:hidden;margin:0;padding:0;box-sizing:border-box}
 .top{position:absolute;left:7px;right:7px;top:3px;width:auto;height:32px;min-height:32px;display:flex;flex-direction:row;align-items:center;overflow:hidden;z-index:60}
 .topSettings{position:absolute;right:0;top:1px;width:30px;height:29px;min-width:30px;max-width:30px;padding:0;z-index:70}
-.status{margin-left:auto;margin-right:34px;max-width:45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{margin-left:auto;margin-right:80px;max-width:45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .connection{position:absolute;left:7px;right:7px;top:39px;width:auto;height:39px;min-height:39px;max-height:39px;display:grid;grid-template-columns:minmax(0,1fr) 34px 48px minmax(58px,auto) 28px 24px;gap:3px;padding:3px;z-index:60;overflow:hidden}
 .connection input{display:block;width:100%;min-width:0;max-width:none;height:29px;min-height:29px;padding:5px 4px;box-sizing:border-box;font-size:9px}
 .connection .action{display:block;width:100%;min-width:0;height:29px;min-height:29px;padding:4px 2px;font-size:8px;white-space:nowrap;overflow:hidden}
@@ -222,7 +222,7 @@ body{min-height:0}
   <div class="top">
     <div class="logo">✦</div><div class="brand">REDMI <span style="color:#78aaff">GAMEPAD</span></div>
     <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></div>
-    <button class="action topSettings" onclick="openAdvanced()" aria-label="Advanced settings" title="Advanced settings">⚙</button>
+    <button class="action topSettings" onclick="openAdvanced()" aria-label="Advanced settings" title="Advanced settings">⚙ SETTINGS</button>
   </div>
   <div class="connection">
     <input id="host" placeholder="Windows PC IP" autocomplete="off" value="">
