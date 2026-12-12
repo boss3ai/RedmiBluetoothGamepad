@@ -308,6 +308,7 @@ function updateSettingLabels(){
 }
 ['gyroSensitivity','touchSensitivity','stickDeadzone'].forEach(id=>$(id).addEventListener('input',updateSettingLabels));
 function saveAdvanced(){
+  persistConnection();
   const vals={autoConnect:$('autoConnect').checked,autoReconnect:$('autoReconnect').checked,
     preferredTransport:$('preferredTransport').value,retryInterval:$('retryInterval').value,
     gyroSensitivity:$('gyroSensitivity').value,invertGyro:$('invertGyro').checked,
@@ -337,7 +338,7 @@ function applySavedSettings(){
   try{Android.setKeepAwake(storageBool('keepAwake',true))}catch(e){}
 }
 function scheduleReconnect(){
-  if(manualDisconnect||!storageBool('autoReconnect',true)||!storageBool('autoConnect',false)||reconnectTimer)return;
+  if(manualDisconnect||!storageBool('autoReconnect',true)||reconnectTimer)return;
   const seconds=Number(localStorage.getItem('retryInterval')||'3');
   reconnectTimer=setTimeout(()=>{
     reconnectTimer=null;
