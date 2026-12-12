@@ -124,13 +124,17 @@ class MainActivity : Activity(), SensorEventListener {
             } catch (e: Exception) {
                 if (activeConnection === closeable) setStatus("Connection ended: ${e.message ?: "disconnected"}")
             } finally {
-                synchronized(writeLock) {
+                val endedUnexpectedly = synchronized(writeLock) {
                     if (activeConnection === closeable) {
                         output = null
                         activeConnection = null
+                        true
+                    } else {
+                        false
                     }
                 }
                 try { closeable.close() } catch (_: Exception) {}
+                if (endedUnexpectedly) setStatus("Connection ended: remote host closed the connection.")
             }
         }
     }

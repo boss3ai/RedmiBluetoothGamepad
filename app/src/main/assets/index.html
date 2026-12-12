@@ -450,7 +450,8 @@ function disconnect(){
 }
 window.onNativeStatus=function(message){
   $('statusText').textContent=message;
-  const ready=/\\bready\\b|connected:/i.test(message);
+  const lowerMessage=message.toLowerCase();
+  const ready=lowerMessage.indexOf('ready')>=0||lowerMessage.indexOf('connected:')>=0;
   $('statusDot').classList.toggle('on',ready);
   if(ready){
     connectionReady=true;
