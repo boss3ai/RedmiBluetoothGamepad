@@ -76,6 +76,35 @@ button,input{font:inherit}button{color:inherit;border:0;cursor:pointer;touch-act
 .ps #btnY{background:linear-gradient(145deg,#5095e9,#23528e)}.ps #btnX{background:linear-gradient(145deg,#e16e7a,#8b3447)}.ps #btnB{background:linear-gradient(145deg,#4bbd91,#236d55)}.ps #btnA{background:linear-gradient(145deg,#d0a84f,#876325)}
 @media(max-height:520px){.app{gap:5px;padding-left:8px;padding-right:8px}.top{height:30px}.logo{width:24px;height:24px}.connection{padding:4px}.connection input{padding:6px}.action{padding:7px}.modes .mode{padding:6px}.toolbar{min-height:25px}.shoulder{height:10%}.dpad{top:36%}.face{top:34%}.stick{bottom:4%}.footer{min-height:14px}}
 @media(max-width:600px){.brand{font-size:11px}.connection input{font-size:10px}.connection .action{padding:8px 7px;font-size:9px}.status{font-size:9px}.toolbar .hint{display:none}}
+
+.mode{min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(9px,2vw,11px);position:relative;z-index:30}
+.mode .modeIcon{font-size:14px;line-height:1}
+.toolbar .settingsAction{padding:8px 10px;background:#26364c;color:#cfe0fb}
+html,body{height:100%;min-height:100%;overscroll-behavior:none}
+.app{height:100vh;height:100dvh;min-height:0;max-height:100%;padding-top:max(env(safe-area-inset-top),6px);padding-bottom:max(env(safe-area-inset-bottom),6px)}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;min-height:40px;position:relative;z-index:30}
+.stage{flex:1 1 auto;min-height:120px}
+.connection{min-width:0}
+.connection input{min-width:0}
+@media(max-height:520px){.app{gap:4px}.top{height:28px}.connection{padding:4px}.connection input{padding:5px 6px}.mode{min-height:32px;padding:5px 2px}.toolbar{min-height:28px}.toolbar .hint{display:none}.stage{min-height:105px}.footer{min-height:13px}}
+@media(max-width:520px){.brand{letter-spacing:.06em}.connection{gap:4px}.connection input{font-size:9px;padding:7px 5px}.connection .action{font-size:8px;padding:7px 5px}.mode{font-size:8px;letter-spacing:0}.mode .modeIcon{font-size:12px}}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:14px;background:#03060bc9;backdrop-filter:blur(8px)}
+.modal.open{display:flex}
+.sheet{width:min(560px,100%);max-height:92%;overflow:auto;border:1px solid #334660;border-radius:18px;background:linear-gradient(150deg,#1a2638,#0e1520);box-shadow:0 24px 70px #000b;padding:16px}
+.sheetHead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sheetHead strong{font-size:15px;letter-spacing:.08em}
+.sheetHead .close{margin-left:auto;width:32px;height:32px;border-radius:9px;background:#2a394e;font-size:18px}
+.settingGroup{padding:12px 0;border-top:1px solid #2a394e}
+.settingTitle{color:#8eadd7;font-size:9px;letter-spacing:.14em;font-weight:900;margin-bottom:9px}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0;color:#dbe6f5;font-size:12px}
+.settingRow small{display:block;color:#8192aa;font-size:10px;margin-top:3px}
+.settingRow input[type=checkbox]{width:18px;height:18px;accent-color:#4f8cff;flex:none}
+.settingRow input[type=range]{width:48%;accent-color:#4f8cff}
+.settingRow select{background:#111b29;border:1px solid #344762;color:#e6edf8;border-radius:8px;padding:7px;max-width:52%}
+.settingActions{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px}
+.settingActions button{flex:1}
+.settingValue{min-width:32px;text-align:right;color:#91baff;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -93,14 +122,14 @@ button,input{font:inherit}button{color:inherit;border:0;cursor:pointer;touch-act
     <button class="action disconnect" onclick="disconnect()">×</button>
   </div>
   <div class="modes">
-    <button class="mode active" data-mode="gamepad" onclick="setMode('gamepad')">GAMEPAD</button>
-    <button class="mode" data-mode="wheel" onclick="setMode('wheel')">STEERING</button>
-    <button class="mode" data-mode="mouse" onclick="setMode('mouse')">MOUSE</button>
-    <button class="mode" data-mode="keyboard" onclick="setMode('keyboard')">KEYBOARD</button>
+    <button class="mode active" data-mode="gamepad" onclick="setMode('gamepad')"><span class="modeIcon">🎮</span>GAMEPAD</button>
+    <button class="mode" data-mode="wheel" onclick="setMode('wheel')"><span class="modeIcon">◉</span>STEERING</button>
+    <button class="mode" data-mode="mouse" onclick="setMode('mouse')"><span class="modeIcon">⌖</span>MOUSE</button>
+    <button class="mode" data-mode="keyboard" onclick="setMode('keyboard')"><span class="modeIcon">⌨</span>KEYBOARD</button>
   </div>
   <div class="toolbar">
     <span class="hint">Touch controls · Hold buttons · Release to reset</span>
-    <button class="action" id="editBtn" onclick="toggleEdit()">EDIT LAYOUT</button>
+    <button class="action" id="editBtn" onclick="toggleEdit()">EDIT LAYOUT</button><button class="action settingsAction" onclick="openAdvanced()">⚙ SETTINGS</button>
     <select id="style" onchange="setStyle(this.value)"><option value="xbox">XBOX STYLE</option><option value="ps">PLAYSTATION</option></select>
   </div>
   <div class="stage">
@@ -144,6 +173,37 @@ button,input{font:inherit}button{color:inherit;border:0;cursor:pointer;touch-act
   </div>
   <div class="footer"><span>LOCAL CONNECTION · NO INTERNET REQUIRED</span><span><b id="modeLabel">GAMEPAD</b> · Android 9+</span></div>
 </div>
+
+<div class="modal" id="settingsModal" onclick="if(event.target===this)closeAdvanced()">
+  <div class="sheet">
+    <div class="sheetHead"><strong>ADVANCED SETTINGS</strong><button class="close" onclick="closeAdvanced()">×</button></div>
+    <div class="settingGroup">
+      <div class="settingTitle">CONNECTION</div>
+      <label class="settingRow"><span>Auto-connect on launch<small>Reconnect using the last saved connection.</small></span><input id="autoConnect" type="checkbox"></label>
+      <label class="settingRow"><span>Auto-reconnect<small>Retry when Wi-Fi / USB / Bluetooth drops.</small></span><input id="autoReconnect" type="checkbox"></label>
+      <label class="settingRow"><span>Preferred connection</span><select id="preferredTransport"><option value="wifi">Wi-Fi / USB</option><option value="bluetooth">Bluetooth SPP</option></select></label>
+      <label class="settingRow"><span>Reconnect interval</span><select id="retryInterval"><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+    </div>
+    <div class="settingGroup">
+      <div class="settingTitle">CONTROLS & MOTION</div>
+      <label class="settingRow"><span>Gyroscope sensitivity</span><input id="gyroSensitivity" type="range" min="0.3" max="2.5" step="0.1"><span class="settingValue" id="gyroValue"></span></label>
+      <label class="settingRow"><span>Reverse steering direction</span><input id="invertGyro" type="checkbox"></label>
+      <label class="settingRow"><span>Touch sensitivity</span><input id="touchSensitivity" type="range" min="0.5" max="2.5" step="0.1"><span class="settingValue" id="touchValue"></span></label>
+      <label class="settingRow"><span>Stick dead zone</span><input id="stickDeadzone" type="range" min="0" max="35" step="1"><span class="settingValue" id="deadzoneValue"></span></label>
+      <label class="settingRow"><span>Button vibration</span><input id="haptics" type="checkbox"></label>
+    </div>
+    <div class="settingGroup">
+      <div class="settingTitle">LAYOUT & DISPLAY</div>
+      <label class="settingRow"><span>Controller appearance</span><select id="layoutStyle"><option value="xbox">Xbox</option><option value="ps">PlayStation symbols</option></select></label>
+      <label class="settingRow"><span>Keep screen awake</span><input id="keepAwake" type="checkbox" checked></label>
+    </div>
+    <div class="settingActions">
+      <button class="action" onclick="resetLayout()">RESET CONTROLLER LAYOUT</button>
+      <button class="action" onclick="saveAdvanced()">SAVE SETTINGS</button>
+    </div>
+    <div style="font-size:9px;color:#8192aa;margin-top:10px">Advanced options are saved locally on this phone. Bluetooth auto-connect uses the last paired PC selected.</div>
+  </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 let buttons=0,hat=8,lx=128,ly=128,rx=128,ry=128,lt=0,rt=0,gyroOn=false,editing=false,activeMode='gamepad';
@@ -164,7 +224,7 @@ function setupStick(id,side){
  const el=$(id),knob=el.querySelector('.knob');let pointer=null;
  function move(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.28;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}
   knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
-  const x=Math.round(128+dx/max*127),y=Math.round(128+dy/max*127);
+  const scale=(v)=>{const a=Math.abs(v),d=stickDeadzone;if(a<=d)return 128;const n=Math.sign(v)*((a-d)/(1-d));return Math.round(128+n*127)};const x=scale(dx/max),y=scale(dy/max);
   if(side==='left'){lx=x;ly=y}else{rx=x;ry=y}sendPad()}
  function release(){pointer=null;knob.style.transform='translate(-50%,-50%)';if(side==='left'){lx=128;ly=128}else{rx=128;ry=128}sendPad()}
  el.addEventListener('pointerdown',e=>{if(editing)return;e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);move(e)});
@@ -186,7 +246,7 @@ function mouseClick(button){send('M|'+button+'|0|0|0');setTimeout(()=>send('M|0|
 function mouseWheel(direction){send('M|0|0|0|'+direction)}
 let touchLast=null;
 $('touchpad').addEventListener('pointerdown',e=>{touchLast={x:e.clientX,y:e.clientY};$('touchpad').setPointerCapture(e.pointerId)});
-$('touchpad').addEventListener('pointermove',e=>{if(!touchLast)return;const dx=Math.round((e.clientX-touchLast.x)*1.25),dy=Math.round((e.clientY-touchLast.y)*1.25);touchLast={x:e.clientX,y:e.clientY};if(dx||dy)send('M|0|'+Math.max(-127,Math.min(127,dx))+'|'+Math.max(-127,Math.min(127,dy))+'|0')});
+$('touchpad').addEventListener('pointermove',e=>{if(!touchLast)return;const dx=Math.round((e.clientX-touchLast.x)*touchSensitivity),dy=Math.round((e.clientY-touchLast.y)*touchSensitivity);touchLast={x:e.clientX,y:e.clientY};if(dx||dy)send('M|0|'+Math.max(-127,Math.min(127,dx))+'|'+Math.max(-127,Math.min(127,dy))+'|0')});
 $('touchpad').addEventListener('pointerup',()=>touchLast=null);$('touchpad').addEventListener('pointercancel',()=>touchLast=null);
 document.querySelectorAll('[data-key]').forEach(el=>{const key=+el.dataset.key;bindHold(el,()=>send('K|'+key+'|1'),()=>send('K|'+key+'|0'))});
 function toggleEdit(){editing=!editing;$('gamepadBoard').classList.toggle('editing',editing);$('editBtn').textContent=editing?'SAVE LAYOUT':'EDIT LAYOUT';document.querySelectorAll('.pad-control').forEach(el=>el.classList.toggle('editable',editing));if(!editing)saveLayout()}
@@ -207,6 +267,166 @@ $('pin').addEventListener('change',()=>localStorage.setItem('pin',$('pin').value
 setStyle(localStorage.getItem('style')||'xbox');loadLayout();
 setInterval(()=>{try{if(window.Android){const s=Android.getStatus();if(s)onNativeStatus(s)}}catch(e){}},1800);
 sendPad();
+
+/* Android 9 WebView compatibility, persistent settings and automatic connection. */
+let touchSensitivity = 1.25;
+let stickDeadzone = 0;
+let gyroSensitivity = 1.25;
+let invertGyro = false;
+let reconnectTimer = null;
+let connectingNow = false;
+let lastAttemptAt = 0;
+let lastTransport = localStorage.getItem('preferredTransport') || 'wifi';
+let manualDisconnect = false;
+let reconnectDelay = 3000;
+function storageBool(key, fallback){const v=localStorage.getItem(key);return v===null?fallback:v==='1'}
+function persistConnection(){
+  localStorage.setItem('host',$('host').value.trim());
+  localStorage.setItem('port',$('port').value.trim()||'26760');
+  localStorage.setItem('pin',$('pin').value.trim());
+}
+function openAdvanced(){
+  $('settingsModal').classList.add('open');
+  $('autoConnect').checked=storageBool('autoConnect',false);
+  $('autoReconnect').checked=storageBool('autoReconnect',true);
+  $('preferredTransport').value=localStorage.getItem('preferredTransport')||'wifi';
+  $('retryInterval').value=localStorage.getItem('retryInterval')||'3';
+  $('gyroSensitivity').value=localStorage.getItem('gyroSensitivity')||'1.25';
+  $('invertGyro').checked=storageBool('invertGyro',false);
+  $('touchSensitivity').value=localStorage.getItem('touchSensitivity')||'1.25';
+  $('stickDeadzone').value=localStorage.getItem('stickDeadzone')||'0';
+  $('haptics').checked=storageBool('haptics',false);
+  $('layoutStyle').value=localStorage.getItem('style')||'xbox';
+  $('keepAwake').checked=storageBool('keepAwake',true);
+  updateSettingLabels();
+}
+function closeAdvanced(){$('settingsModal').classList.remove('open')}
+function updateSettingLabels(){
+  $('gyroValue').textContent=Number($('gyroSensitivity').value).toFixed(1)+'×';
+  $('touchValue').textContent=Number($('touchSensitivity').value).toFixed(1)+'×';
+  $('deadzoneValue').textContent=$('stickDeadzone').value+'%';
+}
+['gyroSensitivity','touchSensitivity','stickDeadzone'].forEach(id=>$(id).addEventListener('input',updateSettingLabels));
+function saveAdvanced(){
+  const vals={autoConnect:$('autoConnect').checked,autoReconnect:$('autoReconnect').checked,
+    preferredTransport:$('preferredTransport').value,retryInterval:$('retryInterval').value,
+    gyroSensitivity:$('gyroSensitivity').value,invertGyro:$('invertGyro').checked,
+    touchSensitivity:$('touchSensitivity').value,stickDeadzone:$('stickDeadzone').value,
+    haptics:$('haptics').checked,keepAwake:$('keepAwake').checked,style:$('layoutStyle').value};
+  Object.keys(vals).forEach(k=>localStorage.setItem(k,typeof vals[k]==='boolean'?(vals[k]?'1':'0'):vals[k]));
+  touchSensitivity=Number(vals.touchSensitivity);stickDeadzone=Number(vals.stickDeadzone)/100;
+  gyroSensitivity=Number(vals.gyroSensitivity);invertGyro=vals.invertGyro;
+  try{Android.setGyroInverted(invertGyro)}catch(e){}
+  try{Android.setKeepAwake(vals.keepAwake)}catch(e){}
+  if(gyroOn){try{Android.setGyroEnabled(true,gyroSensitivity)}catch(e){}}
+  setStyle(vals.style);
+  closeAdvanced();
+  onNativeStatus('Advanced settings saved');
+}
+function resetLayout(){
+  localStorage.removeItem('customLayout');
+  document.querySelectorAll('.pad-control').forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom=''});
+  closeAdvanced();
+}
+function applySavedSettings(){
+  touchSensitivity=Number(localStorage.getItem('touchSensitivity')||'1.25');
+  stickDeadzone=Number(localStorage.getItem('stickDeadzone')||'0')/100;
+  gyroSensitivity=Number(localStorage.getItem('gyroSensitivity')||'1.25');
+  invertGyro=storageBool('invertGyro',false);
+  try{Android.setGyroInverted(invertGyro)}catch(e){}
+  try{Android.setKeepAwake(storageBool('keepAwake',true))}catch(e){}
+}
+function scheduleReconnect(){
+  if(manualDisconnect||!storageBool('autoReconnect',true)||!storageBool('autoConnect',false)||reconnectTimer)return;
+  const seconds=Number(localStorage.getItem('retryInterval')||'3');
+  reconnectTimer=setTimeout(()=>{
+    reconnectTimer=null;
+    trySavedConnection(true);
+  },Math.max(2,seconds)*1000);
+}
+function trySavedConnection(isRetry){
+  if(manualDisconnect)return;
+  const pin=$('pin').value.trim();
+  if(!pin)return;
+  const transport=localStorage.getItem('preferredTransport')||lastTransport||'wifi';
+  lastTransport=transport;
+  lastAttemptAt=Date.now();
+  connectingNow=true;
+  if(transport==='bluetooth'){
+    const addr=localStorage.getItem('lastBluetoothAddress')||'';
+    if(!addr){onNativeStatus('Select the paired Bluetooth PC once before enabling Bluetooth auto-connect');return}
+    try{Android.connectBluetoothSaved(addr,pin)}catch(e){connectingNow=false;onNativeStatus('Bluetooth auto-connect unavailable')}
+  }else{
+    const host=$('host').value.trim();
+    const port=parseInt($('port').value||'26760',10);
+    if(!host){connectingNow=false;onNativeStatus('Save the Windows PC IP to use auto-connect');return}
+    try{Android.connectWifi(host,port,pin)}catch(e){connectingNow=false;onNativeStatus('Auto-connect failed')}
+  }
+}
+function connectNetwork(isAuto){
+  if(!isAuto){manualDisconnect=false;lastTransport='wifi';localStorage.setItem('preferredTransport','wifi')}
+  persistConnection();
+  if(!$('host').value.trim()||!$('pin').value.trim()){onNativeStatus('Enter Windows PC IP and pairing code');return}
+  connectingNow=true;lastAttemptAt=Date.now();
+  try{Android.connectWifi($('host').value.trim(),parseInt($('port').value||'26760',10),$('pin').value.trim())}
+  catch(e){connectingNow=false;onNativeStatus('Android bridge unavailable')}
+}
+function connectBluetooth(){
+  manualDisconnect=false;lastTransport='bluetooth';localStorage.setItem('preferredTransport','bluetooth');persistConnection();
+  if(!$('pin').value.trim()){onNativeStatus('Enter the Windows pairing code first');return}
+  try{Android.chooseBluetooth($('pin').value.trim())}catch(e){onNativeStatus('Bluetooth bridge unavailable')}
+}
+function onBluetoothChosen(address){
+  localStorage.setItem('lastBluetoothAddress',address);
+  lastTransport='bluetooth';localStorage.setItem('preferredTransport','bluetooth');
+}
+function disconnect(){
+  manualDisconnect=true;connectingNow=false;
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
+  try{Android.disconnect()}catch(e){}
+  onNativeStatus('Disconnected by user');
+}
+window.onNativeStatus=function(message){
+  $('statusText').textContent=message;
+  const ready=/\bready\b|connected:/i.test(message);
+  $('statusDot').classList.toggle('on',ready);
+  if(ready){connectingNow=false;reconnectDelay=Number(localStorage.getItem('retryInterval')||'3')*1000}
+  else if(/failed|connection ended|disconnected|wrong pairing|could not|send failed/i.test(message)){
+    connectingNow=false;
+    if(!manualDisconnect)scheduleReconnect();
+  }
+};
+function toggleGyro(force){
+  gyroOn=typeof force==='boolean'?force:!gyroOn;
+  try{Android.setGyroEnabled(gyroOn,gyroSensitivity)}catch(e){}
+  $('gyroBtn').textContent=gyroOn?'DISABLE GYRO':'ENABLE GYRO';
+  $('gyroState').textContent=gyroOn?'Gyro active':'Gyro off';
+  if(storageBool('haptics',false)&&gyroOn)try{Android.vibrate(20)}catch(e){}
+}
+function setGyroAngle(value){
+  const v=invertGyro?256-value:value;
+  const angle=(v-128)*1.05;
+  $('wheel').style.transform='rotate('+angle+'deg)';
+}
+document.querySelectorAll('button').forEach(btn=>{
+  if(btn.classList.contains('mode'))return;
+  btn.addEventListener('click',()=>{if(storageBool('haptics',false))try{Android.vibrate(14)}catch(e){}},{passive:true});
+});
+$('host').addEventListener('change',persistConnection);
+$('port').addEventListener('change',persistConnection);
+$('pin').addEventListener('change',persistConnection);
+applySavedSettings();
+if(storageBool('autoConnect',false)){
+  setTimeout(()=>trySavedConnection(false),900);
+}
+setInterval(()=>{
+  try{
+    const s=Android.getStatus();
+    if(s&&s!==$('statusText').textContent)window.onNativeStatus(s);
+    if(/connection ended|network connection failed|send failed/i.test(s||''))scheduleReconnect();
+  }catch(e){}
+},1200);
+
 </script>
 </body>
 </html>

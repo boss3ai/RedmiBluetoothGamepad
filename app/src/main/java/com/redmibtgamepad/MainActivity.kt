@@ -12,6 +12,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -49,6 +52,7 @@ class MainActivity : Activity(), SensorEventListener {
     private val writeLock = Any()
     private var lastSensorTimestamp = 0L
     private var gyroAngle = 0.0f
+    @Volatile private var gyroInverted = false
     private var lastGyroSend = 0L
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -212,10 +216,56 @@ class MainActivity : Activity(), SensorEventListener {
                 val labels = devices.map { "${it.name ?: "Bluetooth device"}  •  ${it.address}" }.toTypedArray()
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("Select paired Windows PC")
-                    .setItems(labels) { _, index -> this@MainActivity.connectBluetooth(devices[index], pin) }
+                    .setItems(labels) { _, index ->
+                        val selected = devices[index]
+                        val address = JSONObject.quote(selected.address)
+                        runOnUiThread { webView.evaluateJavascript("window.onBluetoothChosen && window.onBluetoothChosen($address)", null) }
+                        this@MainActivity.connectBluetooth(selected, pin)
+                    }
                     .setNegativeButton("Cancel", null)
                     .show()
             }
+        }
+
+        @JavascriptInterface
+        fun connectBluetoothSaved(address: String, pin: String) {
+            val adapter = BluetoothAdapter.getDefaultAdapter()
+            if (adapter == null) {
+                setStatus("Bluetooth adapter unavailable.")
+                return
+            }
+            thread(name = "controller-bluetooth-auto") {
+                try {
+                    val device = adapter.bondedDevices.firstOrNull { it.address.equals(address, ignoreCase = true) }
+                    if (device == null) setStatus("Saved Bluetooth PC is no longer paired.")
+                    else this@MainActivity.connectBluetooth(device, pin)
+                } catch (e: Exception) {
+                    setStatus("Bluetooth auto-connect failed: ${e.message ?: "check pairing"}")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun setGyroInverted(inverted: Boolean) {
+            gyroInverted = inverted
+        }
+
+        @JavascriptInterface
+        fun setKeepAwake(enabled: Boolean) {
+            runOnUiThread {
+                if (enabled) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+
+        @JavascriptInterface
+        fun vibrate(durationMs: Int) {
+            try {
+                val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+                val duration = durationMs.coerceIn(8, 80).toLong()
+                if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+                else @Suppress("DEPRECATION") vibrator.vibrate(duration)
+            } catch (_: Exception) {}
         }
 
         @JavascriptInterface
@@ -286,7 +336,8 @@ class MainActivity : Activity(), SensorEventListener {
 
         // Rotate the phone in its screen plane to steer. The Center button resets drift.
         gyroAngle = (gyroAngle + event.values[2] * dt * gyroSensitivity).coerceIn(-1.2f, 1.2f)
-        val steering = (128f + gyroAngle * 105f).roundToInt().coerceIn(0, 255)
+        val rawSteering = (128f + gyroAngle * 105f).roundToInt().coerceIn(0, 255)
+        val steering = if (gyroInverted) 255 - rawSteering else rawSteering
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastGyroSend >= 16) {
             lastGyroSend = now
