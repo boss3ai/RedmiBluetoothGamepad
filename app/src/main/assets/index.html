@@ -160,6 +160,61 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
  .footer{height:12px;min-height:12px;line-height:12px}
 }
 
+
+/* Hard-positioned fallback layout: avoids WebView flex/grid viewport sizing bugs. */
+html,body{position:relative;width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden}
+body{min-height:0}
+.app{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100vh;max-height:none;min-height:0;display:block;overflow:hidden;margin:0;padding:0;box-sizing:border-box}
+.top{position:absolute;left:7px;right:7px;top:3px;width:auto;height:32px;min-height:32px;display:flex;flex-direction:row;align-items:center;overflow:hidden;z-index:60}
+.topSettings{position:absolute;right:0;top:1px;width:30px;height:29px;min-width:30px;max-width:30px;padding:0;z-index:70}
+.status{margin-left:auto;margin-right:34px;max-width:45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.connection{position:absolute;left:7px;right:7px;top:39px;width:auto;height:39px;min-height:39px;max-height:39px;display:grid;grid-template-columns:minmax(0,1fr) 34px 48px minmax(58px,auto) 28px 24px;gap:3px;padding:3px;z-index:60;overflow:hidden}
+.connection input{display:block;width:100%;min-width:0;max-width:none;height:29px;min-height:29px;padding:5px 4px;box-sizing:border-box;font-size:9px}
+.connection .action{display:block;width:100%;min-width:0;height:29px;min-height:29px;padding:4px 2px;font-size:8px;white-space:nowrap;overflow:hidden}
+.modes{position:absolute;left:7px;right:7px;top:82px;width:auto;height:40px;min-height:40px;max-height:40px;display:flex;flex-direction:row;flex-wrap:nowrap;gap:4px;padding:0;z-index:80;overflow:visible}
+.mode{position:relative;display:flex;flex:1 1 25%;width:25%;min-width:0;max-width:none;height:40px;min-height:40px;max-height:40px;align-items:center;justify-content:center;gap:3px;padding:3px 1px;border:1px solid #344762;border-radius:9px;overflow:hidden;white-space:nowrap;font-size:9px;line-height:1.1;z-index:81}
+.mode .modeIcon{display:inline-block;flex:none;font-size:12px}
+.stage{position:absolute;display:block;left:7px;right:7px;top:128px;bottom:20px;width:auto;height:auto;min-height:90px;max-height:none;overflow:hidden;z-index:10}
+.stageTools{position:absolute;display:flex;left:5px;right:5px;top:4px;height:25px;min-height:25px;max-height:25px;align-items:center;justify-content:flex-end;gap:5px;z-index:50}
+.stageTools .hint{display:block;margin-right:auto;font-size:8px}
+.stageTools .action{height:22px;padding:3px 6px;font-size:8px}
+.stageTools select{height:22px;max-width:95px;padding:2px 4px;font-size:8px}
+.board{position:absolute;display:none;left:0;right:0;top:32px;bottom:0;width:auto;height:auto;min-height:0;overflow:hidden}
+.board.active{display:block}
+#wheelBoard.active{display:flex}
+.footer{position:absolute;left:8px;right:8px;bottom:1px;height:15px;min-height:15px;max-height:15px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;z-index:60;white-space:nowrap;font-size:7px;line-height:14px}
+.modal{position:fixed;inset:0;width:100%;height:100%;z-index:10000}
+.sheet{width:calc(100% - 20px);max-width:560px;max-height:calc(100vh - 20px);overflow-y:auto;box-sizing:border-box}
+@media(max-width:520px){
+ .top{left:5px;right:5px}
+ .brand{font-size:9px;letter-spacing:.02em}
+ .logo{width:23px;height:23px}
+ .status{font-size:8px;max-width:38%;margin-right:31px}
+ .topSettings{width:27px;min-width:27px;max-width:27px}
+ .connection{left:5px;right:5px;grid-template-columns:minmax(0,1fr) 29px 42px minmax(52px,auto) 25px 21px;gap:2px}
+ .connection input{font-size:8px;padding:4px 3px}
+ .connection .action{font-size:7px;padding:3px 1px}
+ .modes{left:5px;right:5px;gap:3px}
+ .mode{font-size:8px;gap:2px}
+ .mode .modeIcon{font-size:10px}
+ .stage{left:5px;right:5px}
+ .stageTools .hint{display:none}
+ .stageTools select{max-width:78px}
+}
+@media(max-height:430px){
+ .top{top:2px;height:28px;min-height:28px}
+ .topSettings{height:25px;top:1px}
+ .connection{top:32px;height:35px;min-height:35px;max-height:35px}
+ .connection input,.connection .action{height:27px;min-height:27px}
+ .modes{top:71px;height:36px;min-height:36px;max-height:36px}
+ .mode{height:36px;min-height:36px;max-height:36px}
+ .stage{top:112px;bottom:17px}
+ .stageTools{top:3px;height:22px;min-height:22px;max-height:22px}
+ .board{top:27px}
+ .footer{bottom:0;height:13px;min-height:13px;max-height:13px;line-height:12px}
+ .sheet{max-height:calc(100vh - 12px)}
+}
+
 </style>
 </head>
 <body>
