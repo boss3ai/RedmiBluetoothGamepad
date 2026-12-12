@@ -468,7 +468,12 @@ namespace RedmiGamepadServer
                             Parse(p[5]), Parse(p[6]), Parse(p[7]), Parse(p[8]));
                         break;
                     case "W":
-                        if (p.Length >= 2) _input.ApplyWheel(Parse(p[1]));
+                        if (p.Length >= 2)
+                        {
+                            int steering = Parse(p[1]);
+                            if (steering < 0) _input.DisableWheel();
+                            else _input.ApplyWheel(steering);
+                        }
                         break;
                     case "K":
                         if (p.Length >= 3) _input.SendKey(Parse(p[1]), Parse(p[2]) != 0);

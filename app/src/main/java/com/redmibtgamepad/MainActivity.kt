@@ -335,6 +335,7 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun setMotionMode(mode: String) {
             motionMode = if (mode == "airmouse") "airmouse" else "steer"
+            if (motionMode == "airmouse") sendLine("W|-1")
         }
 
         @JavascriptInterface
@@ -388,7 +389,7 @@ class MainActivity : Activity(), SensorEventListener {
                 setStatus(if (motionMode == "airmouse") "Gyroscope air-mouse enabled." else "Tilt steering enabled.")
             } else {
                 sensorManager.unregisterListener(this@MainActivity)
-                sendLine("W|128")
+                sendLine("W|-1")
                 setStatus("Motion controls disabled.")
             }
         }
@@ -401,7 +402,7 @@ class MainActivity : Activity(), SensorEventListener {
             gyroAngle = 0f
             baselineRoll = null
             lastSensorTimestamp = 0L
-            sendLine("W|128")
+            sendLine(if (motionMode == "airmouse") "W|-1" else "W|128")
             runOnUiThread {
                 if (::webView.isInitialized) webView.evaluateJavascript("window.setGyroAngle && window.setGyroAngle(128)", null)
             }

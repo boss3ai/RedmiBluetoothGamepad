@@ -16,6 +16,8 @@ namespace RedmiGamepadServer
         private int _buttons;
         private int _hat = 8;
         private int _lx = 128, _ly = 128, _rx = 128, _ry = 128;
+        private int _padLx = 128, _padLy = 128, _wheelX = 128;
+        private bool _wheelActive;
         private int _lt, _rt, _mouseButtons;
 
         public bool StartVirtualGamepad(out string message)
@@ -50,8 +52,10 @@ namespace RedmiGamepadServer
             {
                 _buttons = buttons;
                 _hat = hat;
-                _lx = Clamp(lx, 0, 255);
-                _ly = Clamp(ly, 0, 255);
+                _padLx = Clamp(lx, 0, 255);
+                _padLy = Clamp(ly, 0, 255);
+                _lx = _wheelActive ? _wheelX : _padLx;
+                _ly = _padLy;
                 _rx = Clamp(rx, 0, 255);
                 _ry = Clamp(ry, 0, 255);
                 _lt = Clamp(lt, 0, 255);
@@ -64,7 +68,19 @@ namespace RedmiGamepadServer
         {
             lock (_gate)
             {
-                _lx = Clamp(steering, 0, 255);
+                _wheelActive = true;
+                _wheelX = Clamp(steering, 0, 255);
+                _lx = _wheelX;
+                WritePadLocked();
+            }
+        }
+
+        public void DisableWheel()
+        {
+            lock (_gate)
+            {
+                _wheelActive = false;
+                _lx = _padLx;
                 WritePadLocked();
             }
         }
@@ -208,6 +224,8 @@ namespace RedmiGamepadServer
                 _buttons = 0;
                 _hat = 8;
                 _lx = _ly = _rx = _ry = 128;
+                _padLx = _padLy = _wheelX = 128;
+                _wheelActive = false;
                 _lt = _rt = 0;
                 WritePadLocked();
             }

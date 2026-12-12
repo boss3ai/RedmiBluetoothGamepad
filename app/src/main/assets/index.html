@@ -460,7 +460,7 @@ function setMode(mode){
  activeMode=mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
  ['gamepad','wheel','mouse','keyboard'].forEach(m=>$(m+'Board').classList.toggle('active',m===mode));
  $('modeLabel').textContent=mode.toUpperCase();$('gameTiltBtn').style.display=mode==='gamepad'?'inline-flex':'none';
- if(gyroOn){if(mode==='keyboard')toggleGyro(false);else{gyroMode=mode==='mouse'?'airmouse':'steer';try{Android.setMotionMode(gyroMode)}catch(e){}}}
+ if(gyroOn){if(mode==='keyboard')toggleGyro(false);else{gyroMode=mode==='mouse'?'airmouse':'steer';try{Android.setMotionMode(gyroMode);Android.setGyroEnabled(true,gyroSensitivity)}catch(e){}}}
 }
 function setStyle(style){$('app').classList.toggle('ps',style==='ps');localStorage.setItem('style',style);if(style==='ps'){$('btnY').textContent='△';$('btnX').textContent='□';$('btnB').textContent='○';$('btnA').textContent='×'}else{$('btnY').textContent='Y';$('btnX').textContent='X';$('btnB').textContent='B';$('btnA').textContent='A'}}
 function connectNetwork(){try{Android.connectWifi($('host').value.trim(),parseInt($('port').value||'26760',10))}catch(e){onNativeStatus('Android bridge unavailable')}}
