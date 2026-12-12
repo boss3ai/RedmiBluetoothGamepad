@@ -487,12 +487,13 @@ class MainActivity : Activity(), SensorEventListener {
                 else -> System.arraycopy(matrix, 0, remapped, 0, matrix.size)
             }
             SensorManager.getOrientation(remapped, orientation)
-            val roll = orientation[2]
+            // The app is locked to landscape: pitch is the left/right rocking axis after remapping.
+            val tilt = orientation[1]
             if (baselineRoll == null) {
-                baselineRoll = roll
+                baselineRoll = tilt
                 return
             }
-            val relative = wrapAngle(roll - (baselineRoll ?: roll))
+            val relative = wrapAngle(tilt - (baselineRoll ?: tilt))
             gyroAngle = relative
             val raw = (128f + relative * gyroSensitivity * 195f).roundToInt().coerceIn(0, 255)
             val steering = if (gyroInverted) 255 - raw else raw
