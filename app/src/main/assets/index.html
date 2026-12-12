@@ -554,9 +554,7 @@ document.querySelectorAll('.pad-control').forEach(el=>{
 $('host').value=localStorage.getItem('host')||'';
 $('host').addEventListener('change',()=>localStorage.setItem('host',$('host').value));
 $('port').value=localStorage.getItem('port')||'26760';
-$('pin').value=localStorage.getItem('pin')||'';
 $('port').addEventListener('change',()=>localStorage.setItem('port',$('port').value));
-$('pin').addEventListener('change',()=>localStorage.setItem('pin',$('pin').value));
 setStyle(localStorage.getItem('style')||'xbox');loadLayout();
 setInterval(()=>{try{if(window.Android){const s=Android.getStatus();if(s)onNativeStatus(s)}}catch(e){}},1800);
 sendPad();
@@ -726,7 +724,6 @@ document.querySelectorAll('button').forEach(btn=>{
 });
 $('host').addEventListener('change',persistConnection);
 $('port').addEventListener('change',persistConnection);
-$('pin').addEventListener('change',persistConnection);
 applySavedSettings();
 if(storageBool('autoConnect',false)){
   setTimeout(()=>trySavedConnection(false),900);
